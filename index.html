@@ -4,6 +4,24 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="yt-progress-tracker" content="v3" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="./ico/apple-touch-icon.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="./ico/favicon-32x32.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="./ico/favicon-16x16.png"
+    />
+    <link rel="manifest" href="./ico/site.webmanifest" />
     <title>
       YT Progress Tracker — Tự động theo dõi tiến độ theo Lịch sử YouTube
     </title>
@@ -149,7 +167,9 @@
               id="headerSyncDot"
               class="w-2 h-2 rounded-full bg-amber-400 shrink-0"
             ></span>
-            <i class="fa-solid fa-clock-rotate-left text-ytgreen hidden sm:inline"></i>
+            <i
+              class="fa-solid fa-clock-rotate-left text-ytgreen hidden sm:inline"
+            ></i>
             <span class="hidden md:inline">Lịch sử YT</span>
             <span
               id="headerHistoryCount"
@@ -228,7 +248,10 @@
                 id="bannerIconWrap"
                 class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0"
               >
-                <i id="bannerIcon" class="fa-solid fa-satellite-dish text-base"></i>
+                <i
+                  id="bannerIcon"
+                  class="fa-solid fa-satellite-dish text-base"
+                ></i>
               </div>
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
@@ -249,7 +272,8 @@
                   id="bannerSubtitle"
                   class="text-xs text-zinc-400 mt-0.5 leading-relaxed"
                 >
-                  Kết nối Userscript hoặc nhập lịch sử xem YouTube để tự động đánh dấu đã xem.
+                  Kết nối Userscript hoặc nhập lịch sử xem YouTube để tự động
+                  đánh dấu đã xem.
                 </p>
               </div>
             </div>
@@ -288,7 +312,8 @@
               >
                 <i class="fa-brands fa-youtube text-5xl text-zinc-700 mb-3"></i>
                 <p class="text-sm font-medium text-zinc-400">
-                  Chọn một video bên danh sách để xem trực tiếp hoặc mở trên YouTube.com.
+                  Chọn một video bên danh sách để xem trực tiếp hoặc mở trên
+                  YouTube.com.
                 </p>
               </div>
             </div>
@@ -507,7 +532,10 @@
                   <span>Khớp Lịch sử YT</span>
                   <i class="fa-solid fa-clock-rotate-left text-sky-400"></i>
                 </div>
-                <div id="statHistoryMatched" class="text-lg font-bold text-sky-400">
+                <div
+                  id="statHistoryMatched"
+                  class="text-lg font-bold text-sky-400"
+                >
                   0 video
                 </div>
               </div>
@@ -516,9 +544,7 @@
                 <div
                   class="flex items-center justify-between text-zinc-400 text-xs mb-1"
                 >
-                  <span
-                    >Còn lại (<span id="speedLabel">1x</span>)</span
-                  >
+                  <span>Còn lại (<span id="speedLabel">1x</span>)</span>
                   <i class="fa-solid fa-hourglass-half text-amber-400"></i>
                 </div>
                 <div
@@ -638,7 +664,8 @@
                 Đồng bộ Lịch sử xem YouTube
               </h3>
               <p class="text-[11px] text-zinc-400">
-                Tự động nhận diện &amp; đánh dấu video đã xem (không cần đánh dấu thủ công)
+                Tự động nhận diện &amp; đánh dấu video đã xem (không cần đánh
+                dấu thủ công)
               </p>
             </div>
           </div>
@@ -699,7 +726,8 @@
                     Chưa phát hiện Userscript cầu nối
                   </div>
                   <div id="modalLiveDesc" class="text-[11px] text-zinc-400">
-                    Cài đặt 1 lần bên dưới để đồng bộ tự động mỗi khi bạn xem video trên YouTube.com
+                    Cài đặt 1 lần bên dưới để đồng bộ tự động mỗi khi bạn xem
+                    video trên YouTube.com
                   </div>
                 </div>
               </div>
@@ -722,7 +750,8 @@
               <ul class="list-disc list-inside space-y-1 text-zinc-400">
                 <li>
                   Khi bạn xem bất kỳ video nào trực tiếp trên
-                  <b class="text-zinc-200">YouTube.com</b>, script tự ghi nhận tiến độ từng giây (tự bỏ qua quảng cáo).
+                  <b class="text-zinc-200">YouTube.com</b>, script tự ghi nhận
+                  tiến độ từng giây (tự bỏ qua quảng cáo).
                 </li>
                 <li>
                   Khi bạn mở trang
@@ -733,10 +762,13 @@
                     class="text-sky-400 hover:underline"
                     >youtube.com/feed/history</a
                   >
-                  hoặc trang Playlist, script tự quét toàn bộ video đã xem &amp; thanh tiến độ đỏ.
+                  hoặc trang Playlist, script tự quét toàn bộ video đã xem &amp;
+                  thanh tiến độ đỏ.
                 </li>
                 <li>
-                  Trang này nhận dữ liệu <b class="text-ytgreen">theo thời gian thực</b> và tự đánh dấu hoàn thành khi đạt ngưỡng %.
+                  Trang này nhận dữ liệu
+                  <b class="text-ytgreen">theo thời gian thực</b> và tự đánh dấu
+                  hoàn thành khi đạt ngưỡng %.
                 </li>
               </ul>
 
@@ -759,12 +791,22 @@
                     (Chrome / Edge / Firefox / Brave).
                   </li>
                   <li>
-                    Nhấn <b>Copy Userscript</b> (hoặc tải file <code>.user.js</code>) → mở Tampermonkey → <i>Create a new script</i> → dán đè toàn bộ và nhấn <b>Ctrl+S</b>.
+                    Nhấn <b>Copy Userscript</b> (hoặc tải file
+                    <code>.user.js</code>) → mở Tampermonkey →
+                    <i>Create a new script</i> → dán đè toàn bộ và nhấn
+                    <b>Ctrl+S</b>.
                   </li>
                   <li>
-                    <b>Lưu ý quan trọng nếu mở file từ máy tính (<code>file:///</code>):</b>
-                    Vào <code>chrome://extensions</code> → <i>Chi tiết (Details)</i> của Tampermonkey → bật
-                    <b class="text-amber-300">"Cho phép truy cập vào URL của tệp" (Allow access to file URLs)</b>, sau đó tải lại trang này!
+                    <b
+                      >Lưu ý quan trọng nếu mở file từ máy tính
+                      (<code>file:///</code>):</b
+                    >
+                    Vào <code>chrome://extensions</code> →
+                    <i>Chi tiết (Details)</i> của Tampermonkey → bật
+                    <b class="text-amber-300"
+                      >"Cho phép truy cập vào URL của tệp" (Allow access to file
+                      URLs)</b
+                    >, sau đó tải lại trang này!
                   </li>
                 </ol>
               </div>
@@ -775,13 +817,15 @@
                 onclick="downloadUserscript()"
                 class="flex-1 py-2.5 px-4 rounded-xl bg-ytgreen hover:bg-emerald-600 text-zinc-950 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2"
               >
-                <i class="fa-solid fa-file-arrow-down"></i> Tải file Userscript (.user.js)
+                <i class="fa-solid fa-file-arrow-down"></i> Tải file Userscript
+                (.user.js)
               </button>
               <button
                 onclick="copyUserscript()"
                 class="flex-1 py-2.5 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2"
               >
-                <i class="fa-regular fa-copy text-ytgreen"></i> Copy mã Userscript
+                <i class="fa-regular fa-copy text-ytgreen"></i> Copy mã
+                Userscript
               </button>
             </div>
           </div>
@@ -792,7 +836,8 @@
               class="bg-[#0f0f0f] border border-ytborder rounded-xl p-4 space-y-2 text-xs text-zinc-300 leading-relaxed"
             >
               <p class="font-semibold text-white">
-                Đồng bộ 100% lịch sử xem từ mọi thiết bị (Điện thoại, TV, Máy tính) qua Google Takeout:
+                Đồng bộ 100% lịch sử xem từ mọi thiết bị (Điện thoại, TV, Máy
+                tính) qua Google Takeout:
               </p>
               <ol class="list-decimal list-inside space-y-1 text-zinc-400">
                 <li>
@@ -807,13 +852,20 @@
                   → nhấn <b>Bỏ chọn tất cả (Deselect all)</b>.
                 </li>
                 <li>
-                  Cuộn xuống chọn duy nhất <b>YouTube và YouTube Music</b> → nhấn <i>Bao gồm tất cả dữ liệu YouTube</i> → chỉ giữ lại mục <b>Lịch sử (history)</b>.
+                  Cuộn xuống chọn duy nhất <b>YouTube và YouTube Music</b> →
+                  nhấn <i>Bao gồm tất cả dữ liệu YouTube</i> → chỉ giữ lại mục
+                  <b>Lịch sử (history)</b>.
                 </li>
                 <li>
-                  (Khuyên dùng) Nhấn <i>Nhiều định dạng</i> → đổi Lịch sử từ HTML sang <b>JSON</b> → tải file giải nén lấy <code>watch-history.json</code> (hoặc <code>watch-history.html</code> đều hỗ trợ!).
+                  (Khuyên dùng) Nhấn <i>Nhiều định dạng</i> → đổi Lịch sử từ
+                  HTML sang <b>JSON</b> → tải file giải nén lấy
+                  <code>watch-history.json</code> (hoặc
+                  <code>watch-history.html</code> đều hỗ trợ!).
                 </li>
                 <li>
-                  Kéo thả file vào khung bên dưới. Dữ liệu chỉ xử lý cục bộ 100% trên trình duyệt của bạn, lưu vĩnh viễn trong IndexedDB để tự động khớp cả các playlist bạn nhập sau này.
+                  Kéo thả file vào khung bên dưới. Dữ liệu chỉ xử lý cục bộ 100%
+                  trên trình duyệt của bạn, lưu vĩnh viễn trong IndexedDB để tự
+                  động khớp cả các playlist bạn nhập sau này.
                 </li>
               </ol>
             </div>
@@ -837,10 +889,12 @@
                   <i class="fa-solid fa-cloud-arrow-up"></i>
                 </div>
                 <div class="text-sm font-semibold text-white">
-                  Kéo thả <code>watch-history.json</code> hoặc <code>watch-history.html</code> vào đây
+                  Kéo thả <code>watch-history.json</code> hoặc
+                  <code>watch-history.html</code> vào đây
                 </div>
                 <div class="text-xs text-zinc-500">
-                  Hỗ trợ file lớn hàng chục nghìn video • Tự động lọc bỏ quảng cáo Google Ads
+                  Hỗ trợ file lớn hàng chục nghìn video • Tự động lọc bỏ quảng
+                  cáo Google Ads
                 </div>
               </div>
             </label>
@@ -881,11 +935,15 @@
                 </li>
                 <li>
                   Nhấn
-                  <kbd class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200 font-mono">F12</kbd>
+                  <kbd
+                    class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200 font-mono"
+                    >F12</kbd
+                  >
                   → tab <b>Console</b> → dán script vừa copy rồi nhấn Enter.
                 </li>
                 <li>
-                  Script sẽ tự cuộn lấy lịch sử kèm <b>% thanh tiến độ đỏ</b> và copy kết quả. Dán vào ô bên dưới!
+                  Script sẽ tự cuộn lấy lịch sử kèm <b>% thanh tiến độ đỏ</b> và
+                  copy kết quả. Dán vào ô bên dưới!
                 </li>
               </ol>
 
@@ -906,14 +964,16 @@
                   onclick="copyHistoryConsoleScript()"
                   class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white text-xs font-semibold transition flex items-center gap-2"
                 >
-                  <i class="fa-regular fa-copy text-amber-400"></i> 1-Click Copy Script Quét Lịch Sử
+                  <i class="fa-regular fa-copy text-amber-400"></i> 1-Click Copy
+                  Script Quét Lịch Sử
                 </button>
               </div>
             </div>
 
             <div>
               <label class="block text-xs font-medium text-zinc-400 mb-1.5"
-                >Dán JSON từ Console (hoặc dán danh sách link YouTube / lịch sử trình duyệt):</label
+                >Dán JSON từ Console (hoặc dán danh sách link YouTube / lịch sử
+                trình duyệt):</label
               >
               <textarea
                 id="quickHistoryInput"
@@ -927,15 +987,16 @@
               onclick="importQuickHistoryInput()"
               class="w-full py-2.5 rounded-xl bg-ytgreen hover:bg-emerald-600 text-zinc-950 font-bold text-sm transition flex items-center justify-center gap-2"
             >
-              <i class="fa-solid fa-arrows-rotate"></i> Đồng bộ &amp; Tự động đánh dấu ngay
+              <i class="fa-solid fa-arrows-rotate"></i> Đồng bộ &amp; Tự động
+              đánh dấu ngay
             </button>
           </div>
 
           <!-- SHARED HISTORY SETTINGS & STORAGE FOOTER -->
-          <div
-            class="pt-4 border-t border-ytborder space-y-3"
-          >
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="pt-4 border-t border-ytborder space-y-3">
+            <div
+              class="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            >
               <label
                 class="inline-flex items-center gap-2.5 cursor-pointer select-none text-xs"
               >
@@ -950,7 +1011,8 @@
                   class="w-9 h-5 bg-zinc-800 rounded-full peer peer-checked:bg-ytgreen relative transition-colors shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"
                 ></div>
                 <span class="text-zinc-300">
-                  Tự đánh dấu <b>100% đã xem</b> khi video xuất hiện trong Lịch sử YouTube (kể cả khi Takeout không có % thanh đỏ)
+                  Tự đánh dấu <b>100% đã xem</b> khi video xuất hiện trong Lịch
+                  sử YouTube (kể cả khi Takeout không có % thanh đỏ)
                 </span>
               </label>
             </div>
@@ -958,10 +1020,13 @@
             <div
               class="bg-[#0f0f0f] border border-ytborder rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs"
             >
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-zinc-400">
+              <div
+                class="flex flex-wrap items-center gap-x-4 gap-y-1 text-zinc-400"
+              >
                 <span>
                   Kho lịch sử:
-                  <b id="modalHistoryTotal" class="text-white font-mono">0</b> video
+                  <b id="modalHistoryTotal" class="text-white font-mono">0</b>
+                  video
                 </span>
                 <span>
                   Đồng bộ gần nhất:
@@ -973,7 +1038,8 @@
                   onclick="reapplyHistoryAllPlaylists(true)"
                   class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-emerald-950 border border-ytborder hover:border-ytgreen/40 text-zinc-200 hover:text-ytgreen font-semibold transition"
                 >
-                  <i class="fa-solid fa-check-double mr-1"></i> Khớp lại tất cả Playlist
+                  <i class="fa-solid fa-check-double mr-1"></i> Khớp lại tất cả
+                  Playlist
                 </button>
                 <button
                   onclick="confirmClearHistoryDb()"
@@ -1042,7 +1108,10 @@
             >
               Dán <b>API Key</b> và <b>link Playlist YouTube</b>. Ứng dụng sẽ tự
               động tải toàn bộ video (hỗ trợ 500+ video), thời lượng chính xác
-              và <b class="text-ytgreen">tự động đối chiếu với Lịch sử xem YouTube</b>
+              và
+              <b class="text-ytgreen"
+                >tự động đối chiếu với Lịch sử xem YouTube</b
+              >
               của bạn để đánh dấu sẵn các bài đã xem.
             </div>
 
@@ -1091,7 +1160,8 @@
               class="bg-[#0f0f0f] border border-ytborder rounded-xl p-4 space-y-2.5 text-xs text-zinc-300"
             >
               <p class="font-semibold text-white">
-                Dùng cách này nếu không có API Key hoặc muốn lấy luôn thanh đỏ đã xem ngay trên trang Playlist YouTube:
+                Dùng cách này nếu không có API Key hoặc muốn lấy luôn thanh đỏ
+                đã xem ngay trên trang Playlist YouTube:
               </p>
               <ol class="list-decimal list-inside space-y-1 text-zinc-400">
                 <li>
@@ -1210,13 +1280,13 @@
         "  const seen = new Set();\n" +
         "  const items = [];\n" +
         "  for (const v of nodes) {\n" +
-        "    const a = v.querySelector('a#video-title, a[href*=\"/watch?v=\"], a[href*=\"/shorts/\"]');\n" +
+        '    const a = v.querySelector(\'a#video-title, a[href*="/watch?v="], a[href*="/shorts/"]\');\n' +
         "    const match = (a?.href || '').match(/(?:[?&]v=|\\/shorts\\/)([a-zA-Z0-9_-]{11})/);\n" +
         "    const id = match ? match[1] : '';\n" +
         "    if (!id || seen.has(id)) continue;\n" +
         "    seen.add(id);\n" +
         "    const timeText = v.querySelector('.yt-badge-shape__text, badge-shape .badge-shape-wiz__text, span.ytd-thumbnail-overlay-time-status-renderer')?.innerText?.trim() || '0:00';\n" +
-        "    const bar = v.querySelector('ytd-thumbnail-overlay-resume-playback-renderer #progress, .ytThumbnailOverlayProgressBarHostWatchedProgressBarSegment, yt-thumbnail-overlay-progress-bar-view-model [style*=\"width\"], #progress[style*=\"width\"]');\n" +
+        '    const bar = v.querySelector(\'ytd-thumbnail-overlay-resume-playback-renderer #progress, .ytThumbnailOverlayProgressBarHostWatchedProgressBarSegment, yt-thumbnail-overlay-progress-bar-view-model [style*="width"], #progress[style*="width"]\');\n' +
         "    const w = bar ? parseFloat(bar.style.width) : NaN;\n" +
         "    const prog = !Number.isNaN(w) && w > 0 ? Math.min(100, Math.round(w)) : 0;\n" +
         "    items.push({ id, title: a?.innerText?.trim() || a?.title || 'Untitled', duration: timeText, progress: prog });\n" +
@@ -1231,7 +1301,9 @@
         return (
           "(async () => {\n" +
           "  const _copy = typeof copy === 'function' ? copy : null;\n" +
-          "  const SCROLLS = " + scrolls + ";\n" +
+          "  const SCROLLS = " +
+          scrolls +
+          ";\n" +
           "  const isHistoryPage = location.pathname.startsWith('/feed/history');\n" +
           "  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));\n" +
           "  for (let i = 0; i < SCROLLS; i++) {\n" +
@@ -1242,12 +1314,12 @@
           "  const map = new Map();\n" +
           "  const cards = document.querySelectorAll('ytd-video-renderer, yt-lockup-view-model, ytd-playlist-video-renderer, ytd-rich-item-renderer, ytd-grid-video-renderer, ytd-compact-video-renderer, ytd-reel-item-renderer, ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2');\n" +
           "  for (const card of cards) {\n" +
-          "    const link = card.querySelector('a[href*=\"/watch?v=\"], a[href*=\"/shorts/\"]');\n" +
+          '    const link = card.querySelector(\'a[href*="/watch?v="], a[href*="/shorts/"]\');\n' +
           "    if (!link) continue;\n" +
           "    const m = link.href.match(/(?:[?&]v=|\\/shorts\\/)([a-zA-Z0-9_-]{11})/);\n" +
           "    if (!m) continue;\n" +
           "    const id = m[1];\n" +
-          "    const bar = card.querySelector('ytd-thumbnail-overlay-resume-playback-renderer #progress, .ytThumbnailOverlayProgressBarHostWatchedProgressBarSegment, yt-thumbnail-overlay-progress-bar-view-model [style*=\"width\"], #progress[style*=\"width\"]');\n" +
+          '    const bar = card.querySelector(\'ytd-thumbnail-overlay-resume-playback-renderer #progress, .ytThumbnailOverlayProgressBarHostWatchedProgressBarSegment, yt-thumbnail-overlay-progress-bar-view-model [style*="width"], #progress[style*="width"]\');\n' +
           "    let p = null;\n" +
           "    if (bar) {\n" +
           "      const w = parseFloat(bar.style.width);\n" +
@@ -1407,13 +1479,13 @@
         "      const now = Date.now();",
         "",
         "      for (const card of cards) {",
-        "        const link = card.querySelector('a[href*=\"/watch?v=\"], a[href*=\"/shorts/\"]');",
+        '        const link = card.querySelector(\'a[href*="/watch?v="], a[href*="/shorts/"]\');',
         "        if (!link) continue;",
         "        const id = extractYtId(link.href);",
         "        if (!id) continue;",
         "",
         "        const bar = card.querySelector(",
-        "          'ytd-thumbnail-overlay-resume-playback-renderer #progress, .ytThumbnailOverlayProgressBarHostWatchedProgressBarSegment, yt-thumbnail-overlay-progress-bar-view-model [style*=\"width\"], #progress[style*=\"width\"]'",
+        '          \'ytd-thumbnail-overlay-resume-playback-renderer #progress, .ytThumbnailOverlayProgressBarHostWatchedProgressBarSegment, yt-thumbnail-overlay-progress-bar-view-model [style*="width"], #progress[style*="width"]\'',
         "        );",
         "        let pct = null;",
         "        if (bar) {",
@@ -1515,7 +1587,7 @@
         "    pushToTracker('init');",
         "  }",
         "})();",
-        ""
+        "",
       ].join("\n");
 
       function createSamplePlaylist() {
@@ -1812,12 +1884,23 @@
 
           const incT = Number(raw.t || raw.watchedAt) || Date.now();
           const incP =
-            raw.p !== undefined && raw.p !== null && !Number.isNaN(Number(raw.p))
+            raw.p !== undefined &&
+            raw.p !== null &&
+            !Number.isNaN(Number(raw.p))
               ? Math.max(0, Math.min(100, Math.round(Number(raw.p))))
               : null;
-          const incS = Math.max(0, Math.floor(Number(raw.s || raw.watchedSeconds) || 0));
-          const incD = Math.max(0, Math.floor(Number(raw.d || raw.durationSec) || 0));
-          const incC = Math.max(1, Math.floor(Number(raw.c || raw.watchCount) || 1));
+          const incS = Math.max(
+            0,
+            Math.floor(Number(raw.s || raw.watchedSeconds) || 0),
+          );
+          const incD = Math.max(
+            0,
+            Math.floor(Number(raw.d || raw.durationSec) || 0),
+          );
+          const incC = Math.max(
+            1,
+            Math.floor(Number(raw.c || raw.watchCount) || 1),
+          );
           const incH = raw.h ? 1 : 0;
           const incSrc = raw.src || defaultSrc || "yt_history";
 
@@ -1870,7 +1953,10 @@
               changed = true;
             }
 
-            if (incS > 0 && (incS > (old.s || 0) || incSrc === "live" || incSrc === "iframe")) {
+            if (
+              incS > 0 &&
+              (incS > (old.s || 0) || incSrc === "live" || incSrc === "iframe")
+            ) {
               old.s = Math.max(old.s || 0, incS);
               changed = true;
             }
@@ -1912,7 +1998,10 @@
             ) {
               continue;
             }
-            if (ignoreManualReset || (v.manualResetAt && (entry.t || 0) > v.manualResetAt)) {
+            if (
+              ignoreManualReset ||
+              (v.manualResetAt && (entry.t || 0) > v.manualResetAt)
+            ) {
               delete v.manualResetAt;
             }
 
@@ -2030,7 +2119,11 @@
               ? `Tự động đánh dấu xong từ YouTube: "${matchRes.newlyCompletedTitles[0]}"`
               : `Đồng bộ YouTube: Tự động đánh dấu hoàn thành ${matchRes.newlyCompleted} video!`;
           showToast(msg, "success");
-        } else if (!wasConnected && event.data.reason === "init" && matchRes.updatedProgress > 0) {
+        } else if (
+          !wasConnected &&
+          event.data.reason === "init" &&
+          matchRes.updatedProgress > 0
+        ) {
           showToast(
             `Đã cập nhật tiến độ cho ${matchRes.updatedProgress} video từ YouTube.com!`,
             "info",
@@ -3061,8 +3154,13 @@
               );
             }
 
-            const mergeRes = mergeWatchHistoryEntries(parsed.entries, "takeout");
-            const matchRes = applyHistoryToPlaylists({ ignoreManualReset: false });
+            const mergeRes = mergeWatchHistoryEntries(
+              parsed.entries,
+              "takeout",
+            );
+            const matchRes = applyHistoryToPlaylists({
+              ignoreManualReset: false,
+            });
             renderAll();
 
             resultBox.className =
@@ -3105,7 +3203,11 @@
             const json = JSON.parse(trimmed);
 
             // Snapshot from Console Script
-            if (json && json.type === "yt_history_snapshot" && Array.isArray(json.items)) {
+            if (
+              json &&
+              json.type === "yt_history_snapshot" &&
+              Array.isArray(json.items)
+            ) {
               const ts = Number(json.exportedAt) || Date.now();
               for (const it of json.items) {
                 const ytId = extractYtId(it.id || it.ytId);
@@ -3147,7 +3249,9 @@
                   skippedAds++;
                   continue;
                 }
-                const ytId = extractYtId(item.titleUrl || item.url || item.id || item.ytId);
+                const ytId = extractYtId(
+                  item.titleUrl || item.url || item.id || item.ytId,
+                );
                 if (!ytId) continue;
 
                 rawCount++;
@@ -3281,15 +3385,23 @@
       function importQuickHistoryInput() {
         const raw = document.getElementById("quickHistoryInput").value.trim();
         if (!raw) {
-          return showToast("Vui lòng dán dữ liệu JSON hoặc danh sách link YouTube!", "error");
+          return showToast(
+            "Vui lòng dán dữ liệu JSON hoặc danh sách link YouTube!",
+            "error",
+          );
         }
         try {
           const parsed = parseWatchHistoryText(raw, "paste.txt");
           if (parsed.uniqueCount === 0) {
-            return showToast("Không tìm thấy video YouTube hợp lệ nào trong nội dung dán.", "error");
+            return showToast(
+              "Không tìm thấy video YouTube hợp lệ nào trong nội dung dán.",
+              "error",
+            );
           }
           mergeWatchHistoryEntries(parsed.entries, "history_script");
-          const matchRes = applyHistoryToPlaylists({ ignoreManualReset: false });
+          const matchRes = applyHistoryToPlaylists({
+            ignoreManualReset: false,
+          });
           document.getElementById("quickHistoryInput").value = "";
           renderAll();
           showToast(
@@ -3653,7 +3765,10 @@
             if (parsed.autoCompleteFromHistory !== undefined) {
               state.autoCompleteFromHistory = parsed.autoCompleteFromHistory;
             }
-            if (parsed.watchHistory && typeof parsed.watchHistory === "object") {
+            if (
+              parsed.watchHistory &&
+              typeof parsed.watchHistory === "object"
+            ) {
               mergeWatchHistoryEntries(parsed.watchHistory, "takeout");
             }
             applyHistoryToPlaylists();
