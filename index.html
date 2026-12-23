@@ -3,8 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="yt-progress-tracker" content="v3" />
     <title>
-      YT Progress Tracker — Tự động theo dõi tiến độ Playlist YouTube
+      YT Progress Tracker — Tự động theo dõi tiến độ theo Lịch sử YouTube
     </title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -78,6 +79,11 @@
       .toast-enter {
         animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
       }
+
+      .dropzone-active {
+        border-color: #ff0033 !important;
+        background-color: rgba(255, 0, 51, 0.08) !important;
+      }
     </style>
   </head>
   <body
@@ -95,7 +101,7 @@
           <div
             class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#ff0033] to-rose-700 flex items-center justify-center shadow-lg shadow-red-900/30 shrink-0"
           >
-            <i class="fa-solid fa-play text-white text-sm ml-0.5"></i>
+            <i class="fa-solid fa-clock-rotate-left text-white text-sm"></i>
           </div>
           <div class="truncate">
             <h1
@@ -104,7 +110,7 @@
               YT Progress <span class="text-ytred">Tracker</span>
             </h1>
             <p class="text-[11px] text-zinc-400 hidden sm:block">
-              Tự động lưu từng giây xem qua YouTube IFrame API
+              Tự động đánh dấu đã xem theo Lịch sử YouTube &amp; Trình phát
             </p>
           </div>
         </div>
@@ -132,12 +138,33 @@
 
         <!-- Actions -->
         <div class="flex items-center gap-2 shrink-0">
+          <!-- Watch History Sync Button -->
+          <button
+            onclick="openHistoryModal()"
+            id="headerHistoryBtn"
+            class="px-3 py-2 rounded-xl bg-ytcard hover:bg-zinc-800 border border-ytborder hover:border-ytgreen/60 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2"
+            title="Đồng bộ tự động từ lịch sử xem YouTube"
+          >
+            <span
+              id="headerSyncDot"
+              class="w-2 h-2 rounded-full bg-amber-400 shrink-0"
+            ></span>
+            <i class="fa-solid fa-clock-rotate-left text-ytgreen hidden sm:inline"></i>
+            <span class="hidden md:inline">Lịch sử YT</span>
+            <span
+              id="headerHistoryCount"
+              class="px-1.5 py-0.5 rounded-md bg-zinc-900 border border-ytborder text-[10px] font-mono text-zinc-300"
+              >0</span
+            >
+          </button>
+
           <button
             onclick="openImportModal()"
             class="px-3.5 py-2 rounded-xl bg-ytred hover:bg-red-600 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-md shadow-red-900/20"
           >
             <i class="fa-solid fa-plus"></i>
-            <span>Nhập Playlist</span>
+            <span class="hidden sm:inline">Nhập Playlist</span>
+            <span class="sm:hidden">Nhập</span>
           </button>
 
           <div class="h-6 w-px bg-ytborder mx-0.5 hidden sm:block"></div>
@@ -189,8 +216,65 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- ==================== LEFT COLUMN: PLAYER & ANALYTICS ==================== -->
+        <!-- ==================== LEFT COLUMN: SYNC BANNER, PLAYER & ANALYTICS ==================== -->
         <div class="lg:col-span-8 flex flex-col gap-5">
+          <!-- YouTube Watch History Auto-Sync Status Banner -->
+          <section
+            id="historySyncBanner"
+            class="bg-ytcard border border-ytborder rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+          >
+            <div class="flex items-start sm:items-center gap-3 min-w-0">
+              <div
+                id="bannerIconWrap"
+                class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0"
+              >
+                <i id="bannerIcon" class="fa-solid fa-satellite-dish text-base"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2
+                    id="bannerTitle"
+                    class="text-sm font-bold text-white leading-tight"
+                  >
+                    Theo dõi tự động theo Lịch sử YouTube
+                  </h2>
+                  <span
+                    id="liveBridgeBadge"
+                    class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-800 border border-ytborder text-zinc-400"
+                  >
+                    Chưa bật Live Sync
+                  </span>
+                </div>
+                <p
+                  id="bannerSubtitle"
+                  class="text-xs text-zinc-400 mt-0.5 leading-relaxed"
+                >
+                  Kết nối Userscript hoặc nhập lịch sử xem YouTube để tự động đánh dấu đã xem.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <a
+                href="https://www.youtube.com/feed/history"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-ytborder text-zinc-300 hover:text-white text-xs font-semibold transition flex items-center gap-1.5"
+                title="Mở trang Lịch sử xem trên YouTube (Userscript sẽ tự quét khi mở)"
+              >
+                <i class="fa-brands fa-youtube text-ytred"></i>
+                <span>Mở Lịch sử YT</span>
+              </a>
+              <button
+                onclick="openHistoryModal()"
+                class="px-3.5 py-2 rounded-xl bg-ytgreen/15 hover:bg-ytgreen/25 border border-ytgreen/40 text-ytgreen text-xs font-semibold transition flex items-center gap-1.5"
+              >
+                <i class="fa-solid fa-arrows-rotate"></i>
+                <span>Đồng bộ Lịch sử</span>
+              </button>
+            </div>
+          </section>
+
           <!-- Video Player Card -->
           <section
             class="bg-ytcard border border-ytborder rounded-2xl overflow-hidden shadow-2xl"
@@ -204,8 +288,7 @@
               >
                 <i class="fa-brands fa-youtube text-5xl text-zinc-700 mb-3"></i>
                 <p class="text-sm font-medium text-zinc-400">
-                  Chọn một video bên danh sách để bắt đầu học và tự động lưu
-                  tiến độ.
+                  Chọn một video bên danh sách để xem trực tiếp hoặc mở trên YouTube.com.
                 </p>
               </div>
             </div>
@@ -223,7 +306,7 @@
                     Đang tải video...
                   </h2>
                   <!-- Live Auto-Tracking Indicator -->
-                  <div class="flex flex-wrap items-center gap-3 mt-2 text-xs">
+                  <div class="flex flex-wrap items-center gap-2.5 mt-2 text-xs">
                     <div
                       id="trackingBadge"
                       class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-zinc-900 border border-ytborder text-zinc-400"
@@ -237,22 +320,35 @@
                     <span id="currentTimeInfo" class="font-mono text-zinc-400"
                       >0:00 / 0:00 (0%)</span
                     >
+                    <span id="currentSourceBadge" class="hidden"></span>
                   </div>
                 </div>
 
                 <!-- Quick Controls -->
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <a
+                    id="btnWatchOnYouTube"
+                    href="https://www.youtube.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Mở video này trên YouTube.com (tự đồng bộ nếu đã cài Live Sync)"
+                    class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-red-950/70 border border-ytborder hover:border-ytred/50 text-zinc-200 hover:text-white text-xs font-semibold transition flex items-center gap-1.5"
+                  >
+                    <i class="fa-brands fa-youtube text-ytred"></i>
+                    <span>Xem trên YT</span>
+                  </a>
                   <button
                     onclick="toggleCurrentVideoDone()"
                     id="btnMarkCurrentDone"
-                    class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-emerald-950 border border-ytborder hover:border-ytgreen/50 text-zinc-200 hover:text-ytgreen text-xs font-semibold transition flex items-center gap-1.5"
+                    title="Chỉnh tay trạng thái nếu cần"
+                    class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-emerald-950 border border-ytborder hover:border-ytgreen/50 text-zinc-200 hover:text-ytgreen text-xs font-semibold transition flex items-center gap-1.5"
                   >
                     <i class="fa-regular fa-circle-check"></i>
                     <span>Đánh dấu xong</span>
                   </button>
                   <button
                     onclick="playNextUncompleted(true)"
-                    class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-ytborder text-white text-xs font-semibold transition flex items-center gap-1.5"
+                    class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-ytborder text-white text-xs font-semibold transition flex items-center gap-1.5"
                   >
                     <i class="fa-solid fa-forward-step"></i>
                     <span>Bài tiếp</span>
@@ -285,12 +381,13 @@
 
                 <!-- Threshold Setting -->
                 <div class="flex items-center gap-2 text-zinc-400">
-                  <span>Tính là hoàn thành khi đạt:</span>
+                  <span>Tự đánh dấu xong khi đạt:</span>
                   <select
                     id="thresholdSelect"
                     onchange="updateThreshold(this.value)"
                     class="bg-[#0f0f0f] border border-ytborder rounded-lg px-2 py-1 text-white font-semibold focus:outline-none focus:border-ytred"
                   >
+                    <option value="75">75%</option>
                     <option value="80">80%</option>
                     <option value="85" selected>85%</option>
                     <option value="90">90%</option>
@@ -390,7 +487,7 @@
             </div>
 
             <!-- Stats Grid + Speed Calculator -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-1">
               <div class="bg-[#0f0f0f] border border-ytborder rounded-xl p-3.5">
                 <div
                   class="flex items-center justify-between text-zinc-400 text-xs mb-1"
@@ -407,8 +504,20 @@
                 <div
                   class="flex items-center justify-between text-zinc-400 text-xs mb-1"
                 >
+                  <span>Khớp Lịch sử YT</span>
+                  <i class="fa-solid fa-clock-rotate-left text-sky-400"></i>
+                </div>
+                <div id="statHistoryMatched" class="text-lg font-bold text-sky-400">
+                  0 video
+                </div>
+              </div>
+
+              <div class="bg-[#0f0f0f] border border-ytborder rounded-xl p-3.5">
+                <div
+                  class="flex items-center justify-between text-zinc-400 text-xs mb-1"
+                >
                   <span
-                    >Thời gian còn lại (<span id="speedLabel">1x</span>)</span
+                    >Còn lại (<span id="speedLabel">1x</span>)</span
                   >
                   <i class="fa-solid fa-hourglass-half text-amber-400"></i>
                 </div>
@@ -489,21 +598,395 @@
             class="p-3 border-t border-ytborder bg-[#141417] flex items-center justify-between gap-2 text-xs"
           >
             <button
-              onclick="markAllVideos(true)"
-              class="flex-1 py-1.5 px-2 rounded-lg bg-zinc-800 hover:bg-emerald-950 text-zinc-300 hover:text-ytgreen transition font-medium"
+              onclick="reapplyHistoryCurrentPlaylist()"
+              title="Áp dụng lại dữ liệu từ kho Lịch sử YouTube cho playlist này"
+              class="flex-1 py-1.5 px-2 rounded-lg bg-emerald-950/60 hover:bg-emerald-900/70 border border-ytgreen/30 text-ytgreen transition font-medium"
             >
-              <i class="fa-solid fa-check-double mr-1"></i> Xong tất cả
+              <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Khớp lịch sử
             </button>
             <button
               onclick="confirmResetProgress()"
-              class="flex-1 py-1.5 px-2 rounded-lg bg-zinc-800 hover:bg-amber-950 text-zinc-300 hover:text-amber-400 transition font-medium"
+              class="py-1.5 px-3 rounded-lg bg-zinc-800 hover:bg-amber-950 text-zinc-300 hover:text-amber-400 transition font-medium"
             >
-              <i class="fa-solid fa-rotate-left mr-1"></i> Đặt lại 0%
+              <i class="fa-solid fa-rotate-left mr-1"></i> Đặt lại
             </button>
           </div>
         </aside>
       </div>
     </main>
+
+    <!-- ==================== MODAL: YOUTUBE WATCH HISTORY SYNC ==================== -->
+    <div
+      id="historyModal"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+    >
+      <div
+        class="bg-ytcard border border-ytborder rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl"
+      >
+        <!-- Modal Header -->
+        <div
+          class="px-5 py-4 border-b border-ytborder flex items-center justify-between"
+        >
+          <div class="flex items-center gap-2.5">
+            <div
+              class="w-8 h-8 rounded-lg bg-ytgreen/15 border border-ytgreen/40 text-ytgreen flex items-center justify-center"
+            >
+              <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-white leading-tight">
+                Đồng bộ Lịch sử xem YouTube
+              </h3>
+              <p class="text-[11px] text-zinc-400">
+                Tự động nhận diện &amp; đánh dấu video đã xem (không cần đánh dấu thủ công)
+              </p>
+            </div>
+          </div>
+          <button
+            onclick="closeModal('historyModal')"
+            class="w-8 h-8 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Tabs -->
+        <div
+          class="grid grid-cols-3 border-b border-ytborder bg-[#121215] text-xs sm:text-sm font-semibold"
+        >
+          <button
+            onclick="switchHistoryTab('live')"
+            id="hTabBtn-live"
+            class="py-3 px-2 border-b-2 border-ytgreen text-white transition flex items-center justify-center gap-1.5"
+          >
+            <i class="fa-solid fa-bolt text-ytgreen"></i>
+            <span>Tự động Live</span>
+          </button>
+          <button
+            onclick="switchHistoryTab('takeout')"
+            id="hTabBtn-takeout"
+            class="py-3 px-2 border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 transition flex items-center justify-center gap-1.5"
+          >
+            <i class="fa-brands fa-google text-sky-400"></i>
+            <span>Google Takeout</span>
+          </button>
+          <button
+            onclick="switchHistoryTab('quick')"
+            id="hTabBtn-quick"
+            class="py-3 px-2 border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 transition flex items-center justify-center gap-1.5"
+          >
+            <i class="fa-solid fa-terminal text-amber-400"></i>
+            <span>Quét nhanh YT</span>
+          </button>
+        </div>
+
+        <!-- Tab Body -->
+        <div class="p-5 overflow-y-auto space-y-4">
+          <!-- TAB 1: LIVE USERSCRIPT (REAL-TIME AUTO SYNC) -->
+          <div id="hTabContent-live" class="space-y-4">
+            <!-- Connection Status Card -->
+            <div
+              id="liveStatusCard"
+              class="rounded-xl p-3.5 border border-ytborder bg-[#0f0f0f] flex flex-wrap items-center justify-between gap-3"
+            >
+              <div class="flex items-center gap-3">
+                <span
+                  id="modalLiveDot"
+                  class="w-3 h-3 rounded-full bg-zinc-600 shrink-0"
+                ></span>
+                <div>
+                  <div id="modalLiveTitle" class="text-xs font-bold text-white">
+                    Chưa phát hiện Userscript cầu nối
+                  </div>
+                  <div id="modalLiveDesc" class="text-[11px] text-zinc-400">
+                    Cài đặt 1 lần bên dưới để đồng bộ tự động mỗi khi bạn xem video trên YouTube.com
+                  </div>
+                </div>
+              </div>
+              <button
+                onclick="pingLiveBridge(true)"
+                class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-ytborder text-xs font-semibold text-white transition"
+              >
+                <i class="fa-solid fa-plug mr-1"></i> Kiểm tra kết nối
+              </button>
+            </div>
+
+            <!-- Why & How it works -->
+            <div
+              class="bg-[#0f0f0f] border border-ytborder rounded-xl p-4 space-y-2.5 text-xs text-zinc-300 leading-relaxed"
+            >
+              <p class="font-semibold text-white flex items-center gap-1.5">
+                <i class="fa-solid fa-wand-magic-sparkles text-ytgreen"></i>
+                Cách hoạt động hoàn toàn tự động (Cài 1 lần, dùng mãi mãi):
+              </p>
+              <ul class="list-disc list-inside space-y-1 text-zinc-400">
+                <li>
+                  Khi bạn xem bất kỳ video nào trực tiếp trên
+                  <b class="text-zinc-200">YouTube.com</b>, script tự ghi nhận tiến độ từng giây (tự bỏ qua quảng cáo).
+                </li>
+                <li>
+                  Khi bạn mở trang
+                  <a
+                    href="https://www.youtube.com/feed/history"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-sky-400 hover:underline"
+                    >youtube.com/feed/history</a
+                  >
+                  hoặc trang Playlist, script tự quét toàn bộ video đã xem &amp; thanh tiến độ đỏ.
+                </li>
+                <li>
+                  Trang này nhận dữ liệu <b class="text-ytgreen">theo thời gian thực</b> và tự đánh dấu hoàn thành khi đạt ngưỡng %.
+                </li>
+              </ul>
+
+              <div
+                class="pt-2 border-t border-ytborder/80 space-y-1.5 text-zinc-400"
+              >
+                <div class="font-semibold text-zinc-200">
+                  Hướng dẫn cài đặt nhanh (3 bước):
+                </div>
+                <ol class="list-decimal list-inside space-y-1">
+                  <li>
+                    Cài tiện ích mở rộng
+                    <a
+                      href="https://www.tampermonkey.net/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-sky-400 hover:underline font-medium"
+                      >Tampermonkey</a
+                    >
+                    (Chrome / Edge / Firefox / Brave).
+                  </li>
+                  <li>
+                    Nhấn <b>Copy Userscript</b> (hoặc tải file <code>.user.js</code>) → mở Tampermonkey → <i>Create a new script</i> → dán đè toàn bộ và nhấn <b>Ctrl+S</b>.
+                  </li>
+                  <li>
+                    <b>Lưu ý quan trọng nếu mở file từ máy tính (<code>file:///</code>):</b>
+                    Vào <code>chrome://extensions</code> → <i>Chi tiết (Details)</i> của Tampermonkey → bật
+                    <b class="text-amber-300">"Cho phép truy cập vào URL của tệp" (Allow access to file URLs)</b>, sau đó tải lại trang này!
+                  </li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5">
+              <button
+                onclick="downloadUserscript()"
+                class="flex-1 py-2.5 px-4 rounded-xl bg-ytgreen hover:bg-emerald-600 text-zinc-950 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2"
+              >
+                <i class="fa-solid fa-file-arrow-down"></i> Tải file Userscript (.user.js)
+              </button>
+              <button
+                onclick="copyUserscript()"
+                class="flex-1 py-2.5 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2"
+              >
+                <i class="fa-regular fa-copy text-ytgreen"></i> Copy mã Userscript
+              </button>
+            </div>
+          </div>
+
+          <!-- TAB 2: GOOGLE TAKEOUT (ALL DEVICES FULL HISTORY) -->
+          <div id="hTabContent-takeout" class="hidden space-y-4">
+            <div
+              class="bg-[#0f0f0f] border border-ytborder rounded-xl p-4 space-y-2 text-xs text-zinc-300 leading-relaxed"
+            >
+              <p class="font-semibold text-white">
+                Đồng bộ 100% lịch sử xem từ mọi thiết bị (Điện thoại, TV, Máy tính) qua Google Takeout:
+              </p>
+              <ol class="list-decimal list-inside space-y-1 text-zinc-400">
+                <li>
+                  Mở
+                  <a
+                    href="https://takeout.google.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-sky-400 hover:underline font-medium"
+                    >takeout.google.com</a
+                  >
+                  → nhấn <b>Bỏ chọn tất cả (Deselect all)</b>.
+                </li>
+                <li>
+                  Cuộn xuống chọn duy nhất <b>YouTube và YouTube Music</b> → nhấn <i>Bao gồm tất cả dữ liệu YouTube</i> → chỉ giữ lại mục <b>Lịch sử (history)</b>.
+                </li>
+                <li>
+                  (Khuyên dùng) Nhấn <i>Nhiều định dạng</i> → đổi Lịch sử từ HTML sang <b>JSON</b> → tải file giải nén lấy <code>watch-history.json</code> (hoặc <code>watch-history.html</code> đều hỗ trợ!).
+                </li>
+                <li>
+                  Kéo thả file vào khung bên dưới. Dữ liệu chỉ xử lý cục bộ 100% trên trình duyệt của bạn, lưu vĩnh viễn trong IndexedDB để tự động khớp cả các playlist bạn nhập sau này.
+                </li>
+              </ol>
+            </div>
+
+            <!-- Drag & Drop Zone -->
+            <label
+              id="takeoutDropzone"
+              class="block border-2 border-dashed border-ytborder hover:border-ytred/70 rounded-2xl p-6 text-center cursor-pointer transition bg-[#0f0f0f]"
+            >
+              <input
+                type="file"
+                id="takeoutFileInput"
+                accept=".json,.html,.htm,.txt"
+                class="hidden"
+                onchange="handleTakeoutFileSelect(event)"
+              />
+              <div class="flex flex-col items-center gap-2">
+                <div
+                  class="w-12 h-12 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-sky-400 flex items-center justify-center text-xl"
+                >
+                  <i class="fa-solid fa-cloud-arrow-up"></i>
+                </div>
+                <div class="text-sm font-semibold text-white">
+                  Kéo thả <code>watch-history.json</code> hoặc <code>watch-history.html</code> vào đây
+                </div>
+                <div class="text-xs text-zinc-500">
+                  Hỗ trợ file lớn hàng chục nghìn video • Tự động lọc bỏ quảng cáo Google Ads
+                </div>
+              </div>
+            </label>
+
+            <div
+              id="takeoutResultBox"
+              class="hidden p-3.5 rounded-xl bg-emerald-950/50 border border-ytgreen/40 text-xs text-emerald-200 leading-relaxed"
+            ></div>
+          </div>
+
+          <!-- TAB 3: QUICK CONSOLE SCAN / PASTE URLS -->
+          <div id="hTabContent-quick" class="hidden space-y-4">
+            <div
+              class="bg-[#0f0f0f] border border-ytborder rounded-xl p-4 space-y-2.5 text-xs text-zinc-300"
+            >
+              <p class="font-semibold text-white">
+                Quét nhanh lịch sử trực tiếp trên
+                <a
+                  href="https://www.youtube.com/feed/history"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-sky-400 hover:underline"
+                  >youtube.com/feed/history</a
+                >
+                (không cần cài tiện ích):
+              </p>
+              <ol class="list-decimal list-inside space-y-1 text-zinc-400">
+                <li>
+                  Mở
+                  <a
+                    href="https://www.youtube.com/feed/history"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-sky-400 hover:underline"
+                    >youtube.com/feed/history</a
+                  >
+                  (hoặc bất kỳ trang Playlist YouTube nào).
+                </li>
+                <li>
+                  Nhấn
+                  <kbd class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200 font-mono">F12</kbd>
+                  → tab <b>Console</b> → dán script vừa copy rồi nhấn Enter.
+                </li>
+                <li>
+                  Script sẽ tự cuộn lấy lịch sử kèm <b>% thanh tiến độ đỏ</b> và copy kết quả. Dán vào ô bên dưới!
+                </li>
+              </ol>
+
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <label class="inline-flex items-center gap-2 text-zinc-300">
+                  <span>Số lần tự cuộn trang:</span>
+                  <select
+                    id="historyScrollCount"
+                    class="bg-zinc-900 border border-ytborder rounded-lg px-2 py-1 text-white font-semibold"
+                  >
+                    <option value="0">0 (chỉ quét phần đã tải)</option>
+                    <option value="5" selected>5 lần (~150 video)</option>
+                    <option value="12">12 lần (~350 video)</option>
+                    <option value="25">25 lần (~700 video)</option>
+                  </select>
+                </label>
+                <button
+                  onclick="copyHistoryConsoleScript()"
+                  class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white text-xs font-semibold transition flex items-center gap-2"
+                >
+                  <i class="fa-regular fa-copy text-amber-400"></i> 1-Click Copy Script Quét Lịch Sử
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-zinc-400 mb-1.5"
+                >Dán JSON từ Console (hoặc dán danh sách link YouTube / lịch sử trình duyệt):</label
+              >
+              <textarea
+                id="quickHistoryInput"
+                rows="4"
+                placeholder='{"type":"yt_history_snapshot","items":[...]} hoặc dán trực tiếp các link https://www.youtube.com/watch?v=...'
+                class="w-full bg-[#0f0f0f] border border-ytborder rounded-xl p-3 text-xs font-mono text-zinc-200 focus:outline-none focus:border-ytgreen"
+              ></textarea>
+            </div>
+
+            <button
+              onclick="importQuickHistoryInput()"
+              class="w-full py-2.5 rounded-xl bg-ytgreen hover:bg-emerald-600 text-zinc-950 font-bold text-sm transition flex items-center justify-center gap-2"
+            >
+              <i class="fa-solid fa-arrows-rotate"></i> Đồng bộ &amp; Tự động đánh dấu ngay
+            </button>
+          </div>
+
+          <!-- SHARED HISTORY SETTINGS & STORAGE FOOTER -->
+          <div
+            class="pt-4 border-t border-ytborder space-y-3"
+          >
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <label
+                class="inline-flex items-center gap-2.5 cursor-pointer select-none text-xs"
+              >
+                <input
+                  type="checkbox"
+                  id="autoCompleteHistoryToggle"
+                  onchange="toggleAutoCompleteFromHistory(this.checked)"
+                  class="sr-only peer"
+                  checked
+                />
+                <div
+                  class="w-9 h-5 bg-zinc-800 rounded-full peer peer-checked:bg-ytgreen relative transition-colors shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"
+                ></div>
+                <span class="text-zinc-300">
+                  Tự đánh dấu <b>100% đã xem</b> khi video xuất hiện trong Lịch sử YouTube (kể cả khi Takeout không có % thanh đỏ)
+                </span>
+              </label>
+            </div>
+
+            <div
+              class="bg-[#0f0f0f] border border-ytborder rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs"
+            >
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-zinc-400">
+                <span>
+                  Kho lịch sử:
+                  <b id="modalHistoryTotal" class="text-white font-mono">0</b> video
+                </span>
+                <span>
+                  Đồng bộ gần nhất:
+                  <b id="modalLastSyncTime" class="text-zinc-200">Chưa có</b>
+                </span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button
+                  onclick="reapplyHistoryAllPlaylists(true)"
+                  class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-emerald-950 border border-ytborder hover:border-ytgreen/40 text-zinc-200 hover:text-ytgreen font-semibold transition"
+                >
+                  <i class="fa-solid fa-check-double mr-1"></i> Khớp lại tất cả Playlist
+                </button>
+                <button
+                  onclick="confirmClearHistoryDb()"
+                  class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-red-950/70 border border-ytborder text-zinc-400 hover:text-red-400 font-semibold transition"
+                >
+                  <i class="fa-solid fa-trash-can mr-1"></i> Xóa kho lịch sử
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- ==================== MODAL: IMPORT PLAYLIST ==================== -->
     <div
@@ -546,7 +1029,7 @@
             class="py-3 border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 transition"
           >
             <i class="fa-solid fa-code text-amber-400 mr-1.5"></i> Console
-            Script (Kèm tiến độ cũ)
+            Script (Kèm thanh đỏ YT)
           </button>
         </div>
 
@@ -558,9 +1041,9 @@
               class="bg-[#0f0f0f] border border-ytborder rounded-xl p-3.5 text-xs text-zinc-400 leading-relaxed"
             >
               Dán <b>API Key</b> và <b>link Playlist YouTube</b>. Ứng dụng sẽ tự
-              động tải tên playlist, toàn bộ video (hỗ trợ phân trang lên tới
-              500+ video) và thời lượng chính xác. API Key chỉ lưu trên trình
-              duyệt của bạn.
+              động tải toàn bộ video (hỗ trợ 500+ video), thời lượng chính xác
+              và <b class="text-ytgreen">tự động đối chiếu với Lịch sử xem YouTube</b>
+              của bạn để đánh dấu sẵn các bài đã xem.
             </div>
 
             <div class="space-y-3">
@@ -608,8 +1091,7 @@
               class="bg-[#0f0f0f] border border-ytborder rounded-xl p-4 space-y-2.5 text-xs text-zinc-300"
             >
               <p class="font-semibold text-white">
-                Dùng cách này nếu bạn muốn kéo luôn thanh đỏ đã xem trước đó
-                trên YouTube.com:
+                Dùng cách này nếu không có API Key hoặc muốn lấy luôn thanh đỏ đã xem ngay trên trang Playlist YouTube:
               </p>
               <ol class="list-decimal list-inside space-y-1 text-zinc-400">
                 <li>
@@ -708,26 +1190,333 @@
 
     <!-- ==================== APPLICATION LOGIC ==================== -->
     <script>
+      window.__YT_PROGRESS_TRACKER__ = { version: "3.0" };
+
       // =========================================================================
-      // 1. CONSTANTS & DEFAULT SAMPLE DATA
+      // 1. CONSTANTS, EMBEDDED SCRIPTS & DEFAULT SAMPLE DATA
       // =========================================================================
       const STORAGE_KEY = "yt_auto_tracker_v2";
       const API_KEY_STORAGE = "yt_auto_tracker_apikey";
+      const HISTORY_FALLBACK_KEY = "yt_auto_tracker_history_fallback_v3";
+      const IDB_NAME = "yt_progress_tracker_history_db";
+      const IDB_STORE = "kv";
       const SPEEDS = [1, 1.25, 1.5, 1.75, 2];
 
-      const CONSOLE_SCRIPT = `(() => {
-  const title = document.querySelector('yt-page-header-view-model h1, yt-dynamic-sizing-formatted-string yt-formatted-string, h1.ytd-playlist-header-renderer')?.innerText?.trim() || document.title.replace(' - YouTube', '');
-  const items = [...document.querySelectorAll('ytd-playlist-video-renderer')].map(v => {
-    const a = v.querySelector('a#video-title');
-    const match = (a?.href || '').match(/[?&]v=([^&]+)/);
-    const timeText = v.querySelector('.yt-badge-shape__text, badge-shape .badge-shape-wiz__text, span.ytd-thumbnail-overlay-time-status-renderer')?.innerText?.trim() || '0:00';
-    const bar = v.querySelector('ytd-thumbnail-overlay-resume-playback-renderer #progress, .ytThumbnailOverlayProgressBarHostWatchedProgressBarSegment');
-    const prog = bar ? Math.round(parseFloat(bar.style.width) || 0) : 0;
-    return { id: match ? match[1] : '', title: a?.innerText?.trim() || 'Untitled', duration: timeText, progress: prog };
-  }).filter(x => x.id);
-  const data = JSON.stringify({ name: title, videos: items });
-  if (typeof copy === 'function') { copy(data); console.log('Đã copy ' + items.length + ' video! Hãy dán vào ứng dụng.'); } else { console.log(data); }
-})();`;
+      // Console script to grab a YouTube Playlist page (updated for 2024-2026 YouTube DOM)
+      const CONSOLE_SCRIPT =
+        "(() => {\n" +
+        "  const title = document.querySelector('yt-page-header-view-model h1, yt-dynamic-sizing-formatted-string yt-formatted-string, h1.ytd-playlist-header-renderer')?.innerText?.trim() || document.title.replace(' - YouTube', '');\n" +
+        "  const nodes = [...document.querySelectorAll('ytd-playlist-video-renderer, yt-lockup-view-model')];\n" +
+        "  const seen = new Set();\n" +
+        "  const items = [];\n" +
+        "  for (const v of nodes) {\n" +
+        "    const a = v.querySelector('a#video-title, a[href*=\"/watch?v=\"], a[href*=\"/shorts/\"]');\n" +
+        "    const match = (a?.href || '').match(/(?:[?&]v=|\\/shorts\\/)([a-zA-Z0-9_-]{11})/);\n" +
+        "    const id = match ? match[1] : '';\n" +
+        "    if (!id || seen.has(id)) continue;\n" +
+        "    seen.add(id);\n" +
+        "    const timeText = v.querySelector('.yt-badge-shape__text, badge-shape .badge-shape-wiz__text, span.ytd-thumbnail-overlay-time-status-renderer')?.innerText?.trim() || '0:00';\n" +
+        "    const bar = v.querySelector('ytd-thumbnail-overlay-resume-playback-renderer #progress, .ytThumbnailOverlayProgressBarHostWatchedProgressBarSegment, yt-thumbnail-overlay-progress-bar-view-model [style*=\"width\"], #progress[style*=\"width\"]');\n" +
+        "    const w = bar ? parseFloat(bar.style.width) : NaN;\n" +
+        "    const prog = !Number.isNaN(w) && w > 0 ? Math.min(100, Math.round(w)) : 0;\n" +
+        "    items.push({ id, title: a?.innerText?.trim() || a?.title || 'Untitled', duration: timeText, progress: prog });\n" +
+        "  }\n" +
+        "  const data = JSON.stringify({ name: title, videos: items });\n" +
+        "  if (typeof copy === 'function') { copy(data); console.log('Đã copy ' + items.length + ' video! Hãy dán vào ứng dụng.'); } else { console.log(data); }\n" +
+        "})();";
+
+      // Generator for YouTube History Console Script (with optional auto-scroll)
+      function buildHistoryConsoleScript(scrollTimes) {
+        const scrolls = Math.max(0, Math.min(50, Number(scrollTimes) || 0));
+        return (
+          "(async () => {\n" +
+          "  const _copy = typeof copy === 'function' ? copy : null;\n" +
+          "  const SCROLLS = " + scrolls + ";\n" +
+          "  const isHistoryPage = location.pathname.startsWith('/feed/history');\n" +
+          "  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));\n" +
+          "  for (let i = 0; i < SCROLLS; i++) {\n" +
+          "    window.scrollTo(0, document.documentElement.scrollHeight);\n" +
+          "    console.log('[YT History Sync] Đang cuộn ' + (i + 1) + '/' + SCROLLS + '...');\n" +
+          "    await sleep(900);\n" +
+          "  }\n" +
+          "  const map = new Map();\n" +
+          "  const cards = document.querySelectorAll('ytd-video-renderer, yt-lockup-view-model, ytd-playlist-video-renderer, ytd-rich-item-renderer, ytd-grid-video-renderer, ytd-compact-video-renderer, ytd-reel-item-renderer, ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2');\n" +
+          "  for (const card of cards) {\n" +
+          "    const link = card.querySelector('a[href*=\"/watch?v=\"], a[href*=\"/shorts/\"]');\n" +
+          "    if (!link) continue;\n" +
+          "    const m = link.href.match(/(?:[?&]v=|\\/shorts\\/)([a-zA-Z0-9_-]{11})/);\n" +
+          "    if (!m) continue;\n" +
+          "    const id = m[1];\n" +
+          "    const bar = card.querySelector('ytd-thumbnail-overlay-resume-playback-renderer #progress, .ytThumbnailOverlayProgressBarHostWatchedProgressBarSegment, yt-thumbnail-overlay-progress-bar-view-model [style*=\"width\"], #progress[style*=\"width\"]');\n" +
+          "    let p = null;\n" +
+          "    if (bar) {\n" +
+          "      const w = parseFloat(bar.style.width);\n" +
+          "      if (!Number.isNaN(w) && w > 0) p = Math.min(100, Math.round(w));\n" +
+          "    }\n" +
+          "    if (!isHistoryPage && p === null) continue;\n" +
+          "    const prev = map.get(id);\n" +
+          "    if (!prev || (p !== null && (prev.p === null || p > prev.p))) {\n" +
+          "      map.set(id, { id, p, h: isHistoryPage ? 1 : 0 });\n" +
+          "    }\n" +
+          "  }\n" +
+          "  const payload = JSON.stringify({ type: 'yt_history_snapshot', exportedAt: Date.now(), page: location.pathname, items: [...map.values()] });\n" +
+          "  let copied = false;\n" +
+          "  if (_copy) { try { _copy(payload); copied = true; } catch (e) {} }\n" +
+          "  if (copied) {\n" +
+          "    console.log('✅ Đã copy ' + map.size + ' video từ lịch sử YouTube! Hãy quay lại YT Progress Tracker và dán vào.');\n" +
+          "  } else {\n" +
+          "    const btn = document.createElement('button');\n" +
+          "    btn.textContent = '📋 Click để Copy lịch sử (' + map.size + ' video)';\n" +
+          "    Object.assign(btn.style, { position: 'fixed', top: '20px', right: '20px', zIndex: 999999, padding: '12px 18px', background: '#10b981', color: '#09090b', fontWeight: '700', border: 'none', borderRadius: '12px', cursor: 'pointer', boxShadow: '0 8px 24px rgba(0,0,0,0.45)', fontSize: '13px' });\n" +
+          "    btn.onclick = async () => { await navigator.clipboard.writeText(payload); btn.textContent = '✅ Đã Copy! Hãy dán vào YT Progress Tracker'; setTimeout(() => btn.remove(), 2500); };\n" +
+          "    document.body.appendChild(btn);\n" +
+          "    console.log('Nhấn nút màu xanh ở góc phải trên để Copy ' + map.size + ' video!');\n" +
+          "  }\n" +
+          "})();"
+        );
+      }
+
+      // Full Tampermonkey / Violentmonkey Userscript for real-time automatic sync
+      const USERSCRIPT_SOURCE = [
+        "// ==UserScript==",
+        "// @name         YT Progress Tracker — Auto Watch History Sync",
+        "// @namespace    yt-progress-tracker-sync",
+        "// @version      1.0.0",
+        "// @description  Tự động đồng bộ lịch sử xem & tiến độ video từ YouTube.com sang YT Progress Tracker theo thời gian thực",
+        "// @match        https://www.youtube.com/*",
+        "// @match        https://m.youtube.com/*",
+        "// @match        file:///*",
+        "// @match        http://localhost/*",
+        "// @match        http://localhost:*/*",
+        "// @match        http://127.0.0.1/*",
+        "// @match        http://127.0.0.1:*/*",
+        "// @grant        GM_getValue",
+        "// @grant        GM_setValue",
+        "// @grant        GM_addValueChangeListener",
+        "// @run-at       document-idle",
+        "// ==/UserScript==",
+        "",
+        "(function () {",
+        "  'use strict';",
+        "",
+        "  const STORE_KEY = 'yt_tracker_history_bridge_v1';",
+        "  const META_KEY = 'yt_tracker_history_meta_v1';",
+        "  const MAX_ENTRIES = 25000;",
+        "  const VERSION = '1.0.0';",
+        "",
+        "  const isYouTube = /(^|\\.)youtube\\.com$/.test(location.hostname);",
+        "  const isTrackerPage = !isYouTube && Boolean(document.querySelector('meta[name=\"yt-progress-tracker\"]'));",
+        "",
+        "  function extractYtId(url) {",
+        "    if (!url) return '';",
+        "    const m = String(url).match(/(?:[?&]v=|\\/shorts\\/|youtu\\.be\\/|\\/embed\\/)([a-zA-Z0-9_-]{11})/);",
+        "    return m ? m[1] : '';",
+        "  }",
+        "",
+        "  function loadMap() {",
+        "    try {",
+        "      const raw = GM_getValue(STORE_KEY, {});",
+        "      return raw && typeof raw === 'object' ? raw : {};",
+        "    } catch (e) {",
+        "      return {};",
+        "    }",
+        "  }",
+        "",
+        "  function saveMap(map) {",
+        "    const keys = Object.keys(map);",
+        "    if (keys.length > MAX_ENTRIES) {",
+        "      keys.sort((a, b) => (map[b].t || 0) - (map[a].t || 0));",
+        "      const trimmed = {};",
+        "      for (let i = 0; i < MAX_ENTRIES; i++) trimmed[keys[i]] = map[keys[i]];",
+        "      map = trimmed;",
+        "    }",
+        "    GM_setValue(STORE_KEY, map);",
+        "    GM_setValue(META_KEY, { lastSync: Date.now(), count: Object.keys(map).length });",
+        "  }",
+        "",
+        "  // =====================================================================",
+        "  // PART A: RUNS ON YOUTUBE.COM — LIVE WATCH & HISTORY SCRAPER",
+        "  // =====================================================================",
+        "  if (isYouTube) {",
+        "    let activeYtId = '';",
+        "    let navSettledAt = 0;",
+        "    let lastWrittenSec = -1;",
+        "    let lastWrittenId = '';",
+        "",
+        "    function markNav() {",
+        "      const id = extractYtId(location.href);",
+        "      if (id !== activeYtId) {",
+        "        activeYtId = id;",
+        "        navSettledAt = Date.now() + 2500;",
+        "        lastWrittenSec = -1;",
+        "      }",
+        "    }",
+        "",
+        "    function recordActiveVideo(forceEnded) {",
+        "      const id = extractYtId(location.href);",
+        "      if (!id) return;",
+        "      if (id !== activeYtId) {",
+        "        activeYtId = id;",
+        "        navSettledAt = Date.now() + 2500;",
+        "        lastWrittenSec = -1;",
+        "        return;",
+        "      }",
+        "      if (Date.now() < navSettledAt) return;",
+        "      // Skip YouTube ads so short ads never falsely complete real videos",
+        "      if (document.querySelector('.ad-showing, .ad-interrupting')) return;",
+        "",
+        "      const video = document.querySelector('video.html5-main-video') || document.querySelector('video');",
+        "      if (!video || !video.duration || !isFinite(video.duration) || video.duration < 2) return;",
+        "      if (video.readyState < 2 || video.seeking) return;",
+        "",
+        "      const dur = Math.floor(video.duration);",
+        "      const cur = forceEnded ? dur : Math.floor(video.currentTime || 0);",
+        "      if (!forceEnded && cur < 2) return;",
+        "",
+        "      // Avoid excessive writes if position barely changed",
+        "      if (!forceEnded && id === lastWrittenId && Math.abs(cur - lastWrittenSec) < 4) return;",
+        "",
+        "      const pct = Math.min(100, Math.round((cur / dur) * 100));",
+        "      const map = loadMap();",
+        "      const prev = map[id] || null;",
+        "      const nextPct = prev && typeof prev.p === 'number' ? Math.max(prev.p, pct) : pct;",
+        "",
+        "      map[id] = {",
+        "        t: Date.now(),",
+        "        p: nextPct,",
+        "        s: cur,",
+        "        d: dur,",
+        "        c: prev ? prev.c || 1 : 1,",
+        "        h: 1,",
+        "        src: 'live'",
+        "      };",
+        "      saveMap(map);",
+        "      lastWrittenId = id;",
+        "      lastWrittenSec = cur;",
+        "    }",
+        "",
+        "    function scanVisibleYouTubeCards() {",
+        "      const isHistoryPage = location.pathname.startsWith('/feed/history');",
+        "      const cards = document.querySelectorAll(",
+        "        'ytd-video-renderer, yt-lockup-view-model, ytd-playlist-video-renderer, ytd-rich-item-renderer, ytd-grid-video-renderer, ytd-compact-video-renderer, ytd-reel-item-renderer, ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2'",
+        "      );",
+        "      if (!cards.length) return;",
+        "",
+        "      const map = loadMap();",
+        "      let changed = false;",
+        "      const now = Date.now();",
+        "",
+        "      for (const card of cards) {",
+        "        const link = card.querySelector('a[href*=\"/watch?v=\"], a[href*=\"/shorts/\"]');",
+        "        if (!link) continue;",
+        "        const id = extractYtId(link.href);",
+        "        if (!id) continue;",
+        "",
+        "        const bar = card.querySelector(",
+        "          'ytd-thumbnail-overlay-resume-playback-renderer #progress, .ytThumbnailOverlayProgressBarHostWatchedProgressBarSegment, yt-thumbnail-overlay-progress-bar-view-model [style*=\"width\"], #progress[style*=\"width\"]'",
+        "        );",
+        "        let pct = null;",
+        "        if (bar) {",
+        "          const w = parseFloat(bar.style.width);",
+        "          if (!Number.isNaN(w) && w > 0) pct = Math.min(100, Math.round(w));",
+        "        }",
+        "",
+        "        // Outside /feed/history, only capture videos that show YouTube's red watched bar",
+        "        if (!isHistoryPage && pct === null) continue;",
+        "",
+        "        const prev = map[id];",
+        "        if (!prev) {",
+        "          map[id] = {",
+        "            t: now,",
+        "            p: pct,",
+        "            s: 0,",
+        "            d: 0,",
+        "            c: 1,",
+        "            h: isHistoryPage ? 1 : 0,",
+        "            src: isHistoryPage ? 'yt_history' : 'yt_bar'",
+        "          };",
+        "          changed = true;",
+        "        } else {",
+        "          let entryChanged = false;",
+        "          if (pct !== null && (prev.p === null || prev.p === undefined || pct > prev.p)) {",
+        "            prev.p = pct;",
+        "            prev.t = now;",
+        "            if (isHistoryPage) prev.src = 'yt_history';",
+        "            entryChanged = true;",
+        "          }",
+        "          if (isHistoryPage && !prev.h) {",
+        "            prev.h = 1;",
+        "            entryChanged = true;",
+        "          }",
+        "          if (entryChanged) changed = true;",
+        "        }",
+        "      }",
+        "",
+        "      if (changed) saveMap(map);",
+        "    }",
+        "",
+        "    window.addEventListener('yt-navigate-start', markNav);",
+        "    window.addEventListener('yt-navigate-finish', () => {",
+        "      markNav();",
+        "      setTimeout(scanVisibleYouTubeCards, 1200);",
+        "    });",
+        "    window.addEventListener('beforeunload', () => recordActiveVideo(false));",
+        "",
+        "    document.addEventListener('pause', (e) => {",
+        "      if (e.target && e.target.tagName === 'VIDEO') recordActiveVideo(false);",
+        "    }, true);",
+        "    document.addEventListener('ended', (e) => {",
+        "      if (e.target && e.target.tagName === 'VIDEO') recordActiveVideo(true);",
+        "    }, true);",
+        "",
+        "    markNav();",
+        "    setInterval(() => recordActiveVideo(false), 3000);",
+        "    setInterval(scanVisibleYouTubeCards, 3500);",
+        "    setTimeout(scanVisibleYouTubeCards, 1500);",
+        "    return;",
+        "  }",
+        "",
+        "  // =====================================================================",
+        "  // PART B: RUNS ON YT PROGRESS TRACKER PAGE — LIVE REAL-TIME BRIDGE",
+        "  // =====================================================================",
+        "  if (isTrackerPage) {",
+        "    function pushToTracker(reason) {",
+        "      const history = loadMap();",
+        "      const meta = GM_getValue(META_KEY, { lastSync: Date.now() });",
+        "      window.postMessage(",
+        "        {",
+        "          type: 'YT_TRACKER_BRIDGE_SYNC',",
+        "          version: VERSION,",
+        "          reason: reason || 'init',",
+        "          lastSync: meta.lastSync || Date.now(),",
+        "          history: history",
+        "        },",
+        "        '*'",
+        "      );",
+        "    }",
+        "",
+        "    window.addEventListener('message', (event) => {",
+        "      if (!event || !event.data || typeof event.data !== 'object') return;",
+        "      if (event.data.type === 'YT_TRACKER_BRIDGE_PING') {",
+        "        pushToTracker('ping');",
+        "      } else if (event.data.type === 'YT_TRACKER_BRIDGE_CLEAR') {",
+        "        GM_setValue(STORE_KEY, {});",
+        "        GM_setValue(META_KEY, { lastSync: Date.now(), count: 0 });",
+        "        pushToTracker('cleared');",
+        "      }",
+        "    });",
+        "",
+        "    if (typeof GM_addValueChangeListener === 'function') {",
+        "      GM_addValueChangeListener(STORE_KEY, (name, oldVal, newVal, remote) => {",
+        "        if (remote) pushToTracker('live_update');",
+        "      });",
+        "    }",
+        "",
+        "    pushToTracker('init');",
+        "  }",
+        "})();",
+        ""
+      ].join("\n");
 
       function createSamplePlaylist() {
         return {
@@ -743,6 +1532,7 @@
               watchedSeconds: 3640,
               progressPercent: 100,
               completed: true,
+              syncSource: "sample",
             },
             {
               id: "v_s2",
@@ -777,18 +1567,27 @@
       }
 
       // =========================================================================
-      // 2. STATE & PLAYER VARIABLES
+      // 2. STATE, WATCH HISTORY STORE & PLAYER VARIABLES
       // =========================================================================
       let state = {
         playlists: [],
         activePlaylistId: null,
-        activeVideoId: null, // internal id
+        activeVideoId: null,
         playbackSpeed: 1,
         autoNext: true,
         completionThreshold: 85,
+        autoCompleteFromHistory: true,
+        lastHistorySyncAt: null,
         searchQuery: "",
-        filterStatus: "all", // 'all' | 'unwatched' | 'watching' | 'completed'
+        filterStatus: "all",
       };
+
+      // Centralized Watch History map keyed by 11-char YouTube Video ID
+      // { [ytId]: { t, p, s, d, c, h, src } }
+      let watchHistoryMap = {};
+      let liveBridgeConnected = false;
+      let liveBridgeVersion = null;
+      let livePingManualFeedback = false;
 
       let ytPlayer = null;
       let isYtApiReady = false;
@@ -796,7 +1595,98 @@
       let pendingAutoplay = false;
 
       // =========================================================================
-      // 3. LOCALSTORAGE PERSISTENCE
+      // 3. INDEXEDDB PERSISTENCE FOR LARGE YOUTUBE WATCH HISTORY
+      // =========================================================================
+      const HistoryDB = {
+        _dbPromise: null,
+        open() {
+          if (this._dbPromise) return this._dbPromise;
+          this._dbPromise = new Promise((resolve, reject) => {
+            if (!window.indexedDB) return reject(new Error("No IndexedDB"));
+            const req = indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE, { keyPath: "key" });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+          return this._dbPromise;
+        },
+        async load() {
+          try {
+            const db = await this.open();
+            return await new Promise((resolve, reject) => {
+              const tx = db.transaction(IDB_STORE, "readonly");
+              const req = tx.objectStore(IDB_STORE).get("watchHistoryMap");
+              req.onsuccess = () =>
+                resolve(
+                  req.result && typeof req.result.data === "object"
+                    ? req.result.data
+                    : {},
+                );
+              req.onerror = () => reject(req.error);
+            });
+          } catch (e) {
+            try {
+              const raw = localStorage.getItem(HISTORY_FALLBACK_KEY);
+              return raw ? JSON.parse(raw) : {};
+            } catch {
+              return {};
+            }
+          }
+        },
+        async save(map) {
+          try {
+            const db = await this.open();
+            await new Promise((resolve, reject) => {
+              const tx = db.transaction(IDB_STORE, "readwrite");
+              tx.objectStore(IDB_STORE).put({
+                key: "watchHistoryMap",
+                data: map,
+                updatedAt: Date.now(),
+              });
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => reject(tx.error);
+            });
+          } catch (e) {
+            // Fallback: keep up to 4000 most recent entries in localStorage
+            try {
+              const keys = Object.keys(map)
+                .sort((a, b) => (map[b].t || 0) - (map[a].t || 0))
+                .slice(0, 4000);
+              const trimmed = {};
+              keys.forEach((k) => (trimmed[k] = map[k]));
+              localStorage.setItem(
+                HISTORY_FALLBACK_KEY,
+                JSON.stringify(trimmed),
+              );
+            } catch (err) {
+              console.warn("Không thể lưu lịch sử dự phòng:", err);
+            }
+          }
+        },
+        async clear() {
+          watchHistoryMap = {};
+          await this.save({});
+          try {
+            localStorage.removeItem(HISTORY_FALLBACK_KEY);
+          } catch {}
+        },
+      };
+
+      let _saveHistoryTimer = null;
+      function scheduleSaveWatchHistory() {
+        clearTimeout(_saveHistoryTimer);
+        _saveHistoryTimer = setTimeout(() => {
+          HistoryDB.save(watchHistoryMap);
+        }, 250);
+      }
+
+      // =========================================================================
+      // 4. LOCALSTORAGE STATE PERSISTENCE
       // =========================================================================
       function loadState() {
         try {
@@ -815,6 +1705,11 @@
               state.autoNext =
                 parsed.autoNext !== undefined ? parsed.autoNext : true;
               state.completionThreshold = parsed.completionThreshold || 85;
+              state.autoCompleteFromHistory =
+                parsed.autoCompleteFromHistory !== undefined
+                  ? parsed.autoCompleteFromHistory
+                  : true;
+              state.lastHistorySyncAt = parsed.lastHistorySyncAt || null;
             } else {
               initDefaultState();
             }
@@ -832,8 +1727,9 @@
         document.getElementById("thresholdSelect").value = String(
           state.completionThreshold,
         );
+        document.getElementById("autoCompleteHistoryToggle").checked =
+          state.autoCompleteFromHistory;
 
-        // Ensure activeVideoId points to a valid video
         const pl = getActivePlaylist();
         if (pl && pl.videos.length > 0) {
           const exists = pl.videos.some((v) => v.id === state.activeVideoId);
@@ -849,7 +1745,7 @@
         const sample = createSamplePlaylist();
         state.playlists = [sample];
         state.activePlaylistId = sample.id;
-        state.activeVideoId = sample.videos[1].id; // partially watched demo
+        state.activeVideoId = sample.videos[1].id;
         saveState();
       }
 
@@ -864,6 +1760,8 @@
               playbackSpeed: state.playbackSpeed,
               autoNext: state.autoNext,
               completionThreshold: state.completionThreshold,
+              autoCompleteFromHistory: state.autoCompleteFromHistory,
+              lastHistorySyncAt: state.lastHistorySyncAt,
             }),
           );
         } catch (e) {
@@ -885,7 +1783,279 @@
       }
 
       // =========================================================================
-      // 4. YOUTUBE IFRAME PLAYER API & AUTO-TRACKING
+      // 5. WATCH HISTORY CORE ENGINE (MERGE + AUTO-MATCHING)
+      // =========================================================================
+      function extractYtId(input) {
+        if (!input) return "";
+        const str = String(input).trim();
+        if (/^[a-zA-Z0-9_-]{11}$/.test(str)) return str;
+        const m = str.match(
+          /(?:[?&]v=|\/shorts\/|youtu\.be\/|\/embed\/)([a-zA-Z0-9_-]{11})/,
+        );
+        return m ? m[1] : "";
+      }
+
+      function mergeWatchHistoryEntries(entriesMapOrArray, defaultSrc) {
+        let added = 0;
+        let updated = 0;
+
+        const list = Array.isArray(entriesMapOrArray)
+          ? entriesMapOrArray
+          : Object.entries(entriesMapOrArray || {}).map(([ytId, val]) => ({
+              ytId,
+              ...val,
+            }));
+
+        for (const raw of list) {
+          const ytId = extractYtId(raw.ytId || raw.id);
+          if (!ytId) continue;
+
+          const incT = Number(raw.t || raw.watchedAt) || Date.now();
+          const incP =
+            raw.p !== undefined && raw.p !== null && !Number.isNaN(Number(raw.p))
+              ? Math.max(0, Math.min(100, Math.round(Number(raw.p))))
+              : null;
+          const incS = Math.max(0, Math.floor(Number(raw.s || raw.watchedSeconds) || 0));
+          const incD = Math.max(0, Math.floor(Number(raw.d || raw.durationSec) || 0));
+          const incC = Math.max(1, Math.floor(Number(raw.c || raw.watchCount) || 1));
+          const incH = raw.h ? 1 : 0;
+          const incSrc = raw.src || defaultSrc || "yt_history";
+
+          const old = watchHistoryMap[ytId];
+          if (!old) {
+            watchHistoryMap[ytId] = {
+              t: incT,
+              p: incP,
+              s: incS,
+              d: incD,
+              c: incC,
+              h: incH,
+              src: incSrc,
+            };
+            added++;
+          } else {
+            let changed = false;
+
+            if (incT > (old.t || 0)) {
+              old.t = incT;
+              changed = true;
+            }
+            if (incC > (old.c || 1)) {
+              old.c = incC;
+              changed = true;
+            }
+            if (incH && !old.h) {
+              old.h = 1;
+              changed = true;
+            }
+            if (incD > 0 && !old.d) {
+              old.d = incD;
+              changed = true;
+            }
+            if (incP !== null) {
+              if (old.p === null || old.p === undefined || incP > old.p) {
+                old.p = incP;
+                old.src = incSrc;
+                changed = true;
+              }
+            } else if (
+              old.p !== null &&
+              old.p < state.completionThreshold &&
+              incH &&
+              incT > (old.t || 0) + 60000
+            ) {
+              // Video appeared in watch history MORE RECENTLY without a partial red bar
+              old.p = null;
+              old.src = incSrc;
+              changed = true;
+            }
+
+            if (incS > 0 && (incS > (old.s || 0) || incSrc === "live" || incSrc === "iframe")) {
+              old.s = Math.max(old.s || 0, incS);
+              changed = true;
+            }
+
+            if (changed) updated++;
+          }
+        }
+
+        if (added > 0 || updated > 0) {
+          state.lastHistorySyncAt = Date.now();
+          scheduleSaveWatchHistory();
+          saveState();
+        }
+        return { added, updated, total: Object.keys(watchHistoryMap).length };
+      }
+
+      function applyHistoryToPlaylists(options = {}) {
+        const { targetPlaylistId = null, ignoreManualReset = false } = options;
+        let newlyCompleted = 0;
+        let updatedProgress = 0;
+        let matchedTotal = 0;
+        const newlyCompletedTitles = [];
+
+        for (const pl of state.playlists) {
+          if (targetPlaylistId && pl.id !== targetPlaylistId) continue;
+
+          for (const v of pl.videos) {
+            if (!v.ytId) continue;
+            const entry = watchHistoryMap[v.ytId];
+            if (!entry) continue;
+
+            matchedTotal++;
+
+            // Respect user's manual reset unless watched again AFTER reset or user forced reapply
+            if (
+              !ignoreManualReset &&
+              v.manualResetAt &&
+              (entry.t || 0) <= v.manualResetAt
+            ) {
+              continue;
+            }
+            if (ignoreManualReset || (v.manualResetAt && (entry.t || 0) > v.manualResetAt)) {
+              delete v.manualResetAt;
+            }
+
+            if ((!v.durationSec || v.durationSec <= 0) && entry.d > 0) {
+              v.durationSec = entry.d;
+            }
+
+            const hasPct = entry.p !== null && entry.p !== undefined;
+
+            if (hasPct) {
+              const pct = Math.max(0, Math.min(100, Math.round(entry.p)));
+              const meetsThreshold = pct >= state.completionThreshold;
+
+              if (meetsThreshold && !v.completed) {
+                v.completed = true;
+                v.progressPercent = Math.max(v.progressPercent || 0, pct);
+                v.watchedSeconds =
+                  entry.s > 0
+                    ? v.durationSec
+                      ? Math.min(v.durationSec, entry.s)
+                      : entry.s
+                    : v.durationSec
+                      ? Math.round(v.durationSec * (v.progressPercent / 100))
+                      : v.watchedSeconds || 0;
+                v.syncSource = entry.src || "yt_history";
+                v.watchedAt = entry.t || Date.now();
+                newlyCompleted++;
+                newlyCompletedTitles.push(v.title);
+              } else if (pct > (v.progressPercent || 0)) {
+                v.progressPercent = pct;
+                if (entry.s > 0) {
+                  v.watchedSeconds = v.durationSec
+                    ? Math.min(v.durationSec, entry.s)
+                    : entry.s;
+                } else if (v.durationSec > 0) {
+                  v.watchedSeconds = Math.round(v.durationSec * (pct / 100));
+                }
+                v.syncSource = entry.src || v.syncSource || "yt_history";
+                v.watchedAt = Math.max(v.watchedAt || 0, entry.t || 0);
+                updatedProgress++;
+              } else if (v.completed && !v.watchedAt && entry.t) {
+                v.watchedAt = entry.t;
+                if (!v.syncSource || v.syncSource === "sample") {
+                  v.syncSource = entry.src || "yt_history";
+                }
+              }
+            } else if (entry.h) {
+              // Appeared in YouTube Watch History (Takeout / /feed/history without partial bar)
+              if (state.autoCompleteFromHistory) {
+                if (!v.completed) {
+                  v.completed = true;
+                  v.progressPercent = 100;
+                  v.watchedSeconds = v.durationSec || v.watchedSeconds || 0;
+                  v.syncSource = entry.src || "takeout";
+                  v.watchedAt = entry.t || Date.now();
+                  newlyCompleted++;
+                  newlyCompletedTitles.push(v.title);
+                } else if (!v.watchedAt && entry.t) {
+                  v.watchedAt = entry.t;
+                  if (!v.syncSource || v.syncSource === "sample") {
+                    v.syncSource = entry.src || "takeout";
+                  }
+                }
+              } else {
+                v.seenInHistory = true;
+                v.watchedAt = Math.max(v.watchedAt || 0, entry.t || 0);
+              }
+            }
+          }
+        }
+
+        if (newlyCompleted > 0 || updatedProgress > 0) {
+          saveState();
+        }
+
+        return {
+          newlyCompleted,
+          updatedProgress,
+          matchedTotal,
+          newlyCompletedTitles,
+        };
+      }
+
+      // =========================================================================
+      // 6. LIVE USERSCRIPT BRIDGE (POSTMESSAGE HANDLER)
+      // =========================================================================
+      window.addEventListener("message", (event) => {
+        if (!event || !event.data || typeof event.data !== "object") return;
+        if (event.data.type !== "YT_TRACKER_BRIDGE_SYNC") return;
+
+        const wasConnected = liveBridgeConnected;
+        liveBridgeConnected = true;
+        liveBridgeVersion = event.data.version || "1.0";
+
+        if (event.data.reason === "cleared") {
+          renderHistoryStatusUI();
+          return;
+        }
+
+        const incoming = event.data.history || {};
+        mergeWatchHistoryEntries(incoming, "live");
+        const matchRes = applyHistoryToPlaylists();
+
+        renderAll();
+
+        if (livePingManualFeedback) {
+          livePingManualFeedback = false;
+          showToast(
+            `Đã kết nối Userscript v${liveBridgeVersion}! (${Object.keys(watchHistoryMap).length.toLocaleString("vi-VN")} video lịch sử)`,
+            "success",
+          );
+        } else if (matchRes.newlyCompleted > 0) {
+          const msg =
+            matchRes.newlyCompleted === 1
+              ? `Tự động đánh dấu xong từ YouTube: "${matchRes.newlyCompletedTitles[0]}"`
+              : `Đồng bộ YouTube: Tự động đánh dấu hoàn thành ${matchRes.newlyCompleted} video!`;
+          showToast(msg, "success");
+        } else if (!wasConnected && event.data.reason === "init" && matchRes.updatedProgress > 0) {
+          showToast(
+            `Đã cập nhật tiến độ cho ${matchRes.updatedProgress} video từ YouTube.com!`,
+            "info",
+          );
+        }
+      });
+
+      function pingLiveBridge(showFeedback = false) {
+        livePingManualFeedback = showFeedback;
+        window.postMessage({ type: "YT_TRACKER_BRIDGE_PING" }, "*");
+        if (showFeedback) {
+          setTimeout(() => {
+            if (livePingManualFeedback) {
+              livePingManualFeedback = false;
+              showToast(
+                "Chưa thấy Userscript phản hồi. Hãy kiểm tra đã cài vào Tampermonkey và bật quyền truy cập URL tệp chưa.",
+                "error",
+              );
+            }
+          }, 900);
+        }
+      }
+
+      // =========================================================================
+      // 7. YOUTUBE IFRAME PLAYER API & AUTO-TRACKING
       // =========================================================================
       window.onYouTubeIframeAPIReady = function () {
         isYtApiReady = true;
@@ -994,7 +2164,7 @@
         }
       }
 
-      function recordCurrentProgress(forceSaveToast = false) {
+      function recordCurrentProgress(forceSync = false) {
         if (!ytPlayer || typeof ytPlayer.getCurrentTime !== "function") return;
         const video = getActiveVideo();
         if (!video) return;
@@ -1003,19 +2173,23 @@
         const duration = ytPlayer.getDuration() || video.durationSec || 0;
         if (duration <= 0) return;
 
-        // Update duration if API had 0
         if (!video.durationSec || Math.abs(video.durationSec - duration) > 3) {
           video.durationSec = Math.floor(duration);
         }
 
-        video.watchedSeconds = Math.max(
+        const curSec = Math.max(
           0,
           Math.min(video.durationSec, Math.floor(current)),
         );
-        video.progressPercent = Math.min(
+        const curPct = Math.min(
           100,
-          Math.round((video.watchedSeconds / video.durationSec) * 100),
+          Math.round((curSec / video.durationSec) * 100),
         );
+
+        video.watchedSeconds = curSec;
+        video.progressPercent = video.completed
+          ? Math.max(video.progressPercent || 0, curPct)
+          : curPct;
 
         let justCompleted = false;
         if (
@@ -1023,16 +2197,37 @@
           video.progressPercent >= state.completionThreshold
         ) {
           video.completed = true;
+          video.syncSource = "iframe";
+          video.watchedAt = Date.now();
           justCompleted = true;
+        }
+
+        // Also record into shared watchHistoryMap so duplicates across playlists auto-sync
+        if (video.ytId && (curSec >= 5 || justCompleted || forceSync)) {
+          mergeWatchHistoryEntries(
+            [
+              {
+                ytId: video.ytId,
+                t: Date.now(),
+                p: video.progressPercent,
+                s: curSec,
+                d: video.durationSec,
+                h: 1,
+                src: "iframe",
+              },
+            ],
+            "iframe",
+          );
+          if (justCompleted) applyHistoryToPlaylists();
         }
 
         saveState();
 
-        // Update UI smoothly without rebuilding the entire video queue every 2s
         updateCurrentVideoUI();
         updateVideoItemProgressDOM(video);
         renderDashboard();
         renderPlaylistSelectors();
+        renderHistoryStatusUI();
 
         const timeStr = new Date().toLocaleTimeString("vi-VN", {
           hour: "2-digit",
@@ -1050,6 +2245,7 @@
             "success",
           );
           renderFilterTabs();
+          renderVideoList();
         }
       }
 
@@ -1059,6 +2255,25 @@
           video.watchedSeconds = video.durationSec || video.watchedSeconds;
           video.progressPercent = 100;
           video.completed = true;
+          video.syncSource = "iframe";
+          video.watchedAt = Date.now();
+          if (video.ytId) {
+            mergeWatchHistoryEntries(
+              [
+                {
+                  ytId: video.ytId,
+                  t: Date.now(),
+                  p: 100,
+                  s: video.durationSec || 0,
+                  d: video.durationSec || 0,
+                  h: 1,
+                  src: "iframe",
+                },
+              ],
+              "iframe",
+            );
+            applyHistoryToPlaylists();
+          }
           saveState();
           renderAll();
         }
@@ -1098,7 +2313,6 @@
         const video = pl?.videos.find((v) => v.id === videoId);
         if (!video) return;
 
-        // Save previous before switching
         if (
           ytPlayer &&
           typeof ytPlayer.getPlayerState === "function" &&
@@ -1127,9 +2341,7 @@
         const currentIdx = pl.videos.findIndex(
           (v) => v.id === state.activeVideoId,
         );
-        // Look forward first
         let nextVid = pl.videos.slice(currentIdx + 1).find((v) => !v.completed);
-        // If none after, wrap around from start
         if (!nextVid) {
           nextVid = pl.videos.find(
             (v) => !v.completed && v.id !== state.activeVideoId,
@@ -1148,15 +2360,92 @@
       }
 
       // =========================================================================
-      // 5. RENDER FUNCTIONS
+      // 8. RENDER FUNCTIONS
       // =========================================================================
       function renderAll() {
         renderPlaylistSelectors();
+        renderHistoryStatusUI();
         renderSpeedButtons();
         renderFilterTabs();
         renderDashboard();
         renderVideoList();
         updateCurrentVideoUI();
+      }
+
+      function renderHistoryStatusUI() {
+        const totalHistory = Object.keys(watchHistoryMap).length;
+        const pl = getActivePlaylist();
+        const plMatched = pl
+          ? pl.videos.filter((v) => v.ytId && watchHistoryMap[v.ytId]).length
+          : 0;
+
+        // Header button badge & dot
+        document.getElementById("headerHistoryCount").textContent =
+          totalHistory >= 1000
+            ? `${(totalHistory / 1000).toFixed(1)}k`
+            : String(totalHistory);
+        const headerDot = document.getElementById("headerSyncDot");
+        if (liveBridgeConnected) {
+          headerDot.className =
+            "w-2 h-2 rounded-full bg-ytgreen animate-pulse shrink-0";
+        } else if (totalHistory > 0) {
+          headerDot.className = "w-2 h-2 rounded-full bg-sky-400 shrink-0";
+        } else {
+          headerDot.className = "w-2 h-2 rounded-full bg-amber-400 shrink-0";
+        }
+
+        // Top Sync Banner
+        const iconWrap = document.getElementById("bannerIconWrap");
+        const badge = document.getElementById("liveBridgeBadge");
+        const subtitle = document.getElementById("bannerSubtitle");
+
+        if (liveBridgeConnected) {
+          iconWrap.className =
+            "w-10 h-10 rounded-xl bg-ytgreen/15 border border-ytgreen/40 text-ytgreen flex items-center justify-center shrink-0";
+          badge.className =
+            "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-ytgreen/15 border border-ytgreen/40 text-ytgreen";
+          badge.textContent = "Live Sync đang bật";
+          subtitle.innerHTML = `Đã kết nối YouTube.com • Kho lịch sử: <b class="text-white">${totalHistory.toLocaleString("vi-VN")}</b> video • Khớp <b class="text-ytgreen">${plMatched}/${pl ? pl.videos.length : 0}</b> video trong playlist này.`;
+        } else if (totalHistory > 0) {
+          iconWrap.className =
+            "w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/40 text-sky-400 flex items-center justify-center shrink-0";
+          badge.className =
+            "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/15 border border-sky-500/30 text-sky-300";
+          badge.textContent = "Đã đồng bộ lịch sử";
+          subtitle.innerHTML = `Kho lịch sử: <b class="text-white">${totalHistory.toLocaleString("vi-VN")}</b> video • Tự động khớp <b class="text-ytgreen">${plMatched}/${pl ? pl.videos.length : 0}</b> video trong playlist này${state.lastHistorySyncAt ? ` • Cập nhật ${formatRelativeDate(state.lastHistorySyncAt)}` : ""}.`;
+        } else {
+          iconWrap.className =
+            "w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0";
+          badge.className =
+            "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-800 border border-ytborder text-zinc-400";
+          badge.textContent = "Chưa đồng bộ";
+          subtitle.textContent =
+            "Cài Userscript Live Sync, nhập Google Takeout hoặc quét youtube.com/feed/history để tự động đánh dấu đã xem.";
+        }
+
+        // Modal status card
+        const modalDot = document.getElementById("modalLiveDot");
+        const modalTitle = document.getElementById("modalLiveTitle");
+        const modalDesc = document.getElementById("modalLiveDesc");
+        if (liveBridgeConnected) {
+          modalDot.className =
+            "w-3 h-3 rounded-full bg-ytgreen animate-pulse shrink-0";
+          modalTitle.textContent = `Đã kết nối cầu nối Live Sync (v${liveBridgeVersion})`;
+          modalDesc.textContent =
+            "Mọi video bạn xem trên YouTube.com hoặc mở trong youtube.com/feed/history đang được đồng bộ tự động theo thời gian thực.";
+        } else {
+          modalDot.className = "w-3 h-3 rounded-full bg-zinc-600 shrink-0";
+          modalTitle.textContent = "Chưa phát hiện Userscript cầu nối";
+          modalDesc.textContent =
+            "Cài đặt 1 lần bên dưới để đồng bộ tự động mỗi khi bạn xem video trên YouTube.com";
+        }
+
+        document.getElementById("modalHistoryTotal").textContent =
+          totalHistory.toLocaleString("vi-VN");
+        document.getElementById("modalLastSyncTime").textContent =
+          state.lastHistorySyncAt
+            ? formatFullDate(state.lastHistorySyncAt)
+            : "Chưa có";
       }
 
       function renderPlaylistSelectors() {
@@ -1219,29 +2508,84 @@
           .join("");
       }
 
+      function getSourceMeta(source) {
+        switch (source) {
+          case "live":
+            return {
+              label: "Live YT",
+              cls: "bg-ytgreen/15 text-ytgreen border-ytgreen/30",
+              icon: "fa-bolt",
+            };
+          case "yt_history":
+          case "history_script":
+          case "takeout":
+          case "yt_bar":
+          case "playlist_script":
+          case "url_paste":
+            return {
+              label: "Lịch sử YT",
+              cls: "bg-sky-500/15 text-sky-300 border-sky-500/30",
+              icon: "fa-clock-rotate-left",
+            };
+          case "iframe":
+            return {
+              label: "Trình phát",
+              cls: "bg-purple-500/15 text-purple-300 border-purple-500/30",
+              icon: "fa-play",
+            };
+          case "manual":
+            return {
+              label: "Thủ công",
+              cls: "bg-zinc-800 text-zinc-400 border-ytborder",
+              icon: "fa-hand-pointer",
+            };
+          default:
+            return null;
+        }
+      }
+
       function updateCurrentVideoUI() {
         const video = getActiveVideo();
         const titleEl = document.getElementById("currentVideoTitle");
         const timeEl = document.getElementById("currentTimeInfo");
         const btnDone = document.getElementById("btnMarkCurrentDone");
+        const btnYt = document.getElementById("btnWatchOnYouTube");
+        const sourceBadge = document.getElementById("currentSourceBadge");
 
         if (!video) {
           titleEl.textContent = "Chưa có video nào được chọn";
           timeEl.textContent = "0:00 / 0:00 (0%)";
+          sourceBadge.className = "hidden";
           return;
         }
 
         titleEl.textContent = video.title;
         timeEl.textContent = `${formatClock(video.watchedSeconds)} / ${formatClock(video.durationSec)} (${video.progressPercent}%)`;
 
+        const resumeParam =
+          !video.completed && video.watchedSeconds > 5
+            ? `&t=${Math.floor(video.watchedSeconds)}s`
+            : "";
+        btnYt.href = video.ytId
+          ? `https://www.youtube.com/watch?v=${encodeURIComponent(video.ytId)}${resumeParam}`
+          : "https://www.youtube.com/";
+
+        const meta = getSourceMeta(video.syncSource);
+        if (meta) {
+          sourceBadge.className = `inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[11px] font-medium ${meta.cls}`;
+          sourceBadge.innerHTML = `<i class="fa-solid ${meta.icon} text-[9px]"></i><span>${meta.label}${video.watchedAt ? ` • ${formatShortDate(video.watchedAt)}` : ""}</span>`;
+        } else {
+          sourceBadge.className = "hidden";
+        }
+
         if (video.completed) {
           btnDone.className =
-            "px-3.5 py-2 rounded-xl bg-ytgreen/20 border border-ytgreen/60 text-ytgreen text-xs font-semibold transition flex items-center gap-1.5";
+            "px-3 py-2 rounded-xl bg-ytgreen/20 border border-ytgreen/60 text-ytgreen text-xs font-semibold transition flex items-center gap-1.5";
           btnDone.innerHTML =
-            '<i class="fa-solid fa-circle-check"></i><span>Đã hoàn thành</span>';
+            '<i class="fa-solid fa-circle-check"></i><span>Đã xong</span>';
         } else {
           btnDone.className =
-            "px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-emerald-950 border border-ytborder hover:border-ytgreen/50 text-zinc-200 hover:text-ytgreen text-xs font-semibold transition flex items-center gap-1.5";
+            "px-3 py-2 rounded-xl bg-zinc-800 hover:bg-emerald-950 border border-ytborder hover:border-ytgreen/50 text-zinc-200 hover:text-ytgreen text-xs font-semibold transition flex items-center gap-1.5";
           btnDone.innerHTML =
             '<i class="fa-regular fa-circle-check"></i><span>Đánh dấu xong</span>';
         }
@@ -1255,6 +2599,9 @@
 
         const totalVideos = pl.videos.length;
         const doneVideos = pl.videos.filter((v) => v.completed).length;
+        const matchedHistoryVideos = pl.videos.filter(
+          (v) => v.ytId && watchHistoryMap[v.ytId],
+        ).length;
 
         let totalSec = 0;
         let watchedSecTotal = 0;
@@ -1287,6 +2634,8 @@
           `${doneVideos} / ${totalVideos} video`;
         document.getElementById("statVideosDone").textContent =
           `${doneVideos} / ${totalVideos}`;
+        document.getElementById("statHistoryMatched").textContent =
+          `${matchedHistoryVideos} video`;
         document.getElementById("speedLabel").textContent =
           `${state.playbackSpeed}x`;
         document.getElementById("statRemaining").textContent =
@@ -1344,6 +2693,14 @@
               ? `https://i.ytimg.com/vi/${encodeURIComponent(v.ytId)}/mqdefault.jpg`
               : `https://placehold.co/160x90/18181b/71717a?text=Video`;
 
+            const srcMeta = getSourceMeta(v.syncSource);
+            const watchedTooltip = v.watchedAt
+              ? `Xem gần nhất: ${formatFullDate(v.watchedAt)}`
+              : "";
+            const ytDirectUrl = v.ytId
+              ? `https://www.youtube.com/watch?v=${encodeURIComponent(v.ytId)}${!v.completed && v.watchedSeconds > 5 ? `&t=${Math.floor(v.watchedSeconds)}s` : ""}`
+              : "#";
+
             return `
           <div class="group flex items-start gap-2.5 p-2 rounded-xl border transition cursor-pointer ${
             isActive
@@ -1353,22 +2710,21 @@
                 : "bg-[#0f0f0f] border-transparent hover:bg-zinc-900 hover:border-ytborder"
           }" onclick="playVideoById('${v.id}')">
 
-            <!-- Checkbox toggle -->
-            <button onclick="event.stopPropagation(); toggleVideoDone('${v.id}')" title="${v.completed ? "Bỏ đánh dấu xong" : "Đánh dấu đã xem xong"}" class="mt-4 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+            <!-- Auto Status / Optional Manual Override -->
+            <button onclick="event.stopPropagation(); toggleVideoDone('${v.id}')" title="${v.completed ? "Đã xem (click nếu muốn bỏ đánh dấu)" : "Chưa xong (tự động cập nhật từ lịch sử YT, hoặc click để đánh dấu tay)"}" class="mt-4 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
               v.completed
                 ? "bg-ytgreen border-ytgreen text-zinc-950"
-                : "bg-zinc-900 border-zinc-600 hover:border-ytgreen text-transparent"
+                : "bg-zinc-900 border-zinc-700 hover:border-ytgreen text-transparent"
             }">
               <i class="fa-solid fa-check text-[10px]"></i>
             </button>
 
-            <!-- Thumbnail with YouTube red progress bar -->
+            <!-- Thumbnail with YouTube red/green progress bar -->
             <div class="relative w-28 aspect-video rounded-lg overflow-hidden bg-zinc-900 shrink-0 border border-ytborder/60">
               <img src="${thumbUrl}" alt="${escapeHtml(v.title)}" onerror="this.onerror=null;this.src='https://placehold.co/160x90/18181b/71717a?text=Video';" class="w-full h-full object-cover" />
               <span class="absolute bottom-1.5 right-1 bg-black/85 text-white text-[10px] font-mono px-1 rounded">
                 ${formatClock(v.durationSec)}
               </span>
-              <!-- YouTube-style Progress Bar -->
               <div class="absolute bottom-0 left-0 right-0 h-1 bg-zinc-800/90">
                 <div id="vid-bar-${v.id}" class="h-full ${v.completed ? "bg-ytgreen" : "bg-ytred"}" style="width: ${v.completed ? 100 : v.progressPercent}%"></div>
               </div>
@@ -1380,12 +2736,26 @@
                 <h4 class="text-xs font-semibold leading-snug line-clamp-2 ${isActive ? "text-white" : v.completed ? "text-zinc-300" : "text-zinc-200"}">
                   <span class="text-zinc-500 font-mono mr-1">${v.index}.</span>${escapeHtml(v.title)}
                 </h4>
+                ${
+                  v.ytId
+                    ? `<a href="${ytDirectUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Mở trên YouTube.com" class="opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-ytred transition p-0.5 shrink-0"><i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a>`
+                    : ""
+                }
               </div>
-              <div class="flex items-center gap-2 mt-1.5 text-[10px] font-mono">
+              <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[10px] font-mono">
                 <span id="vid-pct-${v.id}" class="${v.completed ? "text-ytgreen font-semibold" : v.progressPercent > 0 ? "text-amber-400" : "text-zinc-500"}">
                   ${v.completed ? "100%" : `${v.progressPercent}%`}
                 </span>
-                ${isActive ? '<span class="px-1.5 py-0.5 rounded bg-ytred/20 text-ytred font-sans font-semibold">Đang phát</span>' : ""}
+                ${
+                  srcMeta
+                    ? `<span title="${escapeHtml(watchedTooltip)}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border font-sans font-medium ${srcMeta.cls}"><i class="fa-solid ${srcMeta.icon} text-[8px]"></i>${srcMeta.label}</span>`
+                    : ""
+                }
+                ${
+                  isActive
+                    ? '<span class="px-1.5 py-0.5 rounded bg-ytred/20 text-ytred font-sans font-semibold">Đang phát</span>'
+                    : ""
+                }
               </div>
             </div>
           </div>
@@ -1395,7 +2765,7 @@
       }
 
       // =========================================================================
-      // 6. USER INTERACTIONS
+      // 9. USER INTERACTIONS
       // =========================================================================
       function switchPlaylist(id) {
         stopProgressPolling();
@@ -1424,10 +2794,34 @@
       function updateThreshold(val) {
         state.completionThreshold = Number(val) || 85;
         saveState();
-        showToast(
-          `Sẽ tự động đánh dấu hoàn thành khi xem đạt ${state.completionThreshold}%`,
-          "info",
-        );
+        const res = applyHistoryToPlaylists();
+        renderAll();
+        if (res.newlyCompleted > 0) {
+          showToast(
+            `Ngưỡng ${state.completionThreshold}%: Tự động hoàn thành thêm ${res.newlyCompleted} video từ lịch sử!`,
+            "success",
+          );
+        } else {
+          showToast(
+            `Sẽ tự động đánh dấu hoàn thành khi xem đạt ${state.completionThreshold}%`,
+            "info",
+          );
+        }
+      }
+
+      function toggleAutoCompleteFromHistory(checked) {
+        state.autoCompleteFromHistory = checked;
+        saveState();
+        if (checked) {
+          const res = applyHistoryToPlaylists();
+          renderAll();
+          if (res.newlyCompleted > 0) {
+            showToast(
+              `Đã tự động đánh dấu xong ${res.newlyCompleted} video từ lịch sử YouTube!`,
+              "success",
+            );
+          }
+        }
       }
 
       function handleSearch(val) {
@@ -1449,9 +2843,14 @@
         if (video.completed) {
           video.watchedSeconds = video.durationSec || video.watchedSeconds;
           video.progressPercent = 100;
+          video.syncSource = "manual";
+          video.watchedAt = Date.now();
+          delete video.manualResetAt;
         } else {
           video.watchedSeconds = 0;
           video.progressPercent = 0;
+          delete video.syncSource;
+          video.manualResetAt = Date.now();
         }
         saveState();
         renderAll();
@@ -1464,10 +2863,18 @@
       function markAllVideos(done) {
         const pl = getActivePlaylist();
         if (!pl) return;
+        const now = Date.now();
         pl.videos.forEach((v) => {
           v.completed = done;
           v.progressPercent = done ? 100 : 0;
           v.watchedSeconds = done ? v.durationSec || 0 : 0;
+          if (done) {
+            v.syncSource = "manual";
+            delete v.manualResetAt;
+          } else {
+            delete v.syncSource;
+            v.manualResetAt = now;
+          }
         });
         saveState();
         renderAll();
@@ -1477,11 +2884,67 @@
         );
       }
 
+      function reapplyHistoryCurrentPlaylist() {
+        const pl = getActivePlaylist();
+        if (!pl) return;
+        if (Object.keys(watchHistoryMap).length === 0) {
+          openHistoryModal();
+          showToast(
+            "Kho lịch sử YouTube đang trống. Hãy đồng bộ lịch sử trước nhé!",
+            "info",
+          );
+          return;
+        }
+        const res = applyHistoryToPlaylists({
+          targetPlaylistId: pl.id,
+          ignoreManualReset: true,
+        });
+        renderAll();
+        if (res.newlyCompleted > 0 || res.updatedProgress > 0) {
+          showToast(
+            `Đã khớp lịch sử YT: +${res.newlyCompleted} hoàn thành, ${res.updatedProgress} cập nhật tiến độ!`,
+            "success",
+          );
+        } else {
+          showToast(
+            `Đã kiểm tra ${pl.videos.length} video — khớp ${res.matchedTotal} video trong kho lịch sử (đã cập nhật mới nhất).`,
+            "info",
+          );
+        }
+      }
+
+      function reapplyHistoryAllPlaylists(ignoreManualReset = true) {
+        if (Object.keys(watchHistoryMap).length === 0) {
+          return showToast("Kho lịch sử YouTube đang trống!", "error");
+        }
+        const res = applyHistoryToPlaylists({ ignoreManualReset });
+        renderAll();
+        showToast(
+          `Đã đối chiếu toàn bộ playlist: +${res.newlyCompleted} hoàn thành, ${res.updatedProgress} cập nhật tiến độ (tổng khớp ${res.matchedTotal} video).`,
+          "success",
+        );
+      }
+
       function confirmResetProgress() {
         showConfirm(
           "Đặt lại tiến độ?",
-          "Toàn bộ mốc thời gian đã xem trong playlist này sẽ được đưa về 0%.",
+          "Toàn bộ tiến độ trong playlist này sẽ về 0% (lịch sử cũ sẽ không tự đánh dấu lại trừ khi bạn xem lại hoặc nhấn 'Khớp lịch sử').",
           () => markAllVideos(false),
+        );
+      }
+
+      function confirmClearHistoryDb() {
+        showConfirm(
+          "Xóa kho Lịch sử YouTube?",
+          "Thao tác này sẽ xóa toàn bộ danh sách video lịch sử đã đồng bộ trong trình duyệt (không ảnh hưởng lịch sử thật trên tài khoản Google của bạn).",
+          async () => {
+            await HistoryDB.clear();
+            state.lastHistorySyncAt = null;
+            saveState();
+            window.postMessage({ type: "YT_TRACKER_BRIDGE_CLEAR" }, "*");
+            renderAll();
+            showToast("Đã xóa kho lịch sử YouTube đã lưu.", "info");
+          },
         );
       }
 
@@ -1509,7 +2972,361 @@
       }
 
       // =========================================================================
-      // 7. IMPORT MODAL (YOUTUBE DATA API V3 + CONSOLE SCRIPT)
+      // 10. WATCH HISTORY SYNC MODAL HANDLERS (LIVE / TAKEOUT / QUICK SCAN)
+      // =========================================================================
+      function openHistoryModal(defaultTab = "live") {
+        document.getElementById("takeoutResultBox").classList.add("hidden");
+        renderHistoryStatusUI();
+        switchHistoryTab(defaultTab);
+        openModal("historyModal");
+        pingLiveBridge(false);
+      }
+
+      function switchHistoryTab(tab) {
+        ["live", "takeout", "quick"].forEach((t) => {
+          const btn = document.getElementById(`hTabBtn-${t}`);
+          const content = document.getElementById(`hTabContent-${t}`);
+          if (t === tab) {
+            btn.classList.add("border-ytgreen", "text-white");
+            btn.classList.remove("border-transparent", "text-zinc-400");
+            content.classList.remove("hidden");
+          } else {
+            btn.classList.remove("border-ytgreen", "text-white");
+            btn.classList.add("border-transparent", "text-zinc-400");
+            content.classList.add("hidden");
+          }
+        });
+      }
+
+      function downloadUserscript() {
+        const blob = new Blob([USERSCRIPT_SOURCE], {
+          type: "text/javascript;charset=utf-8",
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "yt-progress-history-sync.user.js";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(
+          "Đã tải yt-progress-history-sync.user.js! Hãy cài vào Tampermonkey.",
+          "success",
+        );
+      }
+
+      function copyUserscript() {
+        const ok = copyToClipboard(USERSCRIPT_SOURCE);
+        showToast(
+          ok
+            ? "Đã copy mã Userscript! Mở Tampermonkey → Create a new script → dán và Ctrl+S."
+            : "Không thể copy tự động.",
+          ok ? "success" : "error",
+        );
+      }
+
+      function copyHistoryConsoleScript() {
+        const scrolls = document.getElementById("historyScrollCount").value;
+        const script = buildHistoryConsoleScript(scrolls);
+        const ok = copyToClipboard(script);
+        showToast(
+          ok
+            ? "Đã copy Script! Mở youtube.com/feed/history → F12 → Console → dán & Enter."
+            : "Không thể copy tự động.",
+          ok ? "success" : "error",
+        );
+      }
+
+      function handleTakeoutFileSelect(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        processTakeoutFile(file);
+        event.target.value = "";
+      }
+
+      function processTakeoutFile(file) {
+        const resultBox = document.getElementById("takeoutResultBox");
+        resultBox.classList.remove("hidden");
+        resultBox.className =
+          "p-3.5 rounded-xl bg-zinc-900 border border-ytborder text-xs text-zinc-300";
+        resultBox.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5 text-sky-400"></i> Đang phân tích <b>${escapeHtml(file.name)}</b> (${(file.size / 1024 / 1024).toFixed(2)} MB)...`;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const text = String(e.target.result || "");
+            const parsed = parseWatchHistoryText(text, file.name);
+            if (parsed.uniqueCount === 0) {
+              throw new Error(
+                "Không tìm thấy video YouTube nào trong file này. Hãy chắc chắn bạn chọn đúng watch-history.json hoặc watch-history.html.",
+              );
+            }
+
+            const mergeRes = mergeWatchHistoryEntries(parsed.entries, "takeout");
+            const matchRes = applyHistoryToPlaylists({ ignoreManualReset: false });
+            renderAll();
+
+            resultBox.className =
+              "p-3.5 rounded-xl bg-emerald-950/50 border border-ytgreen/40 text-xs text-emerald-200 leading-relaxed";
+            resultBox.innerHTML =
+              `<i class="fa-solid fa-circle-check text-ytgreen mr-1.5"></i> ` +
+              `Đã đọc <b>${parsed.rawCount.toLocaleString("vi-VN")}</b> lượt xem ` +
+              `(<b>${parsed.uniqueCount.toLocaleString("vi-VN")}</b> video duy nhất` +
+              `${parsed.skippedAds > 0 ? `, đã lọc ${parsed.skippedAds.toLocaleString("vi-VN")} quảng cáo` : ""}). ` +
+              `Tự động đánh dấu hoàn thành <b class="text-white">${matchRes.newlyCompleted}</b> video trong các playlist (tổng khớp <b>${matchRes.matchedTotal}</b> video)!`;
+
+            showToast(
+              `Đồng bộ Takeout thành công! Tự động đánh dấu ${matchRes.newlyCompleted} video đã xem.`,
+              "success",
+            );
+          } catch (err) {
+            resultBox.className =
+              "p-3.5 rounded-xl bg-red-950/60 border border-red-800/60 text-xs text-red-300";
+            resultBox.textContent = `Lỗi: ${err.message}`;
+            showToast("Không thể đọc file lịch sử!", "error");
+          }
+        };
+        reader.onerror = () => {
+          resultBox.className =
+            "p-3.5 rounded-xl bg-red-950/60 border border-red-800/60 text-xs text-red-300";
+          resultBox.textContent = "Lỗi khi đọc file từ máy tính.";
+        };
+        reader.readAsText(file);
+      }
+
+      function parseWatchHistoryText(text, filename = "") {
+        const trimmed = text.trim();
+        const entries = {};
+        let rawCount = 0;
+        let skippedAds = 0;
+
+        // 1. Try JSON (Google Takeout watch-history.json or snapshot JSON)
+        if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
+          try {
+            const json = JSON.parse(trimmed);
+
+            // Snapshot from Console Script
+            if (json && json.type === "yt_history_snapshot" && Array.isArray(json.items)) {
+              const ts = Number(json.exportedAt) || Date.now();
+              for (const it of json.items) {
+                const ytId = extractYtId(it.id || it.ytId);
+                if (!ytId) continue;
+                rawCount++;
+                entries[ytId] = {
+                  t: ts,
+                  p: it.p !== undefined && it.p !== null ? Number(it.p) : null,
+                  h: it.h ? 1 : 0,
+                  c: 1,
+                  src: "history_script",
+                };
+              }
+              return {
+                entries,
+                rawCount,
+                uniqueCount: Object.keys(entries).length,
+                skippedAds: 0,
+              };
+            }
+
+            // Google Takeout Array
+            const arr = Array.isArray(json)
+              ? json
+              : Array.isArray(json.videos)
+                ? json.videos
+                : null;
+
+            if (arr) {
+              for (const item of arr) {
+                if (!item || typeof item !== "object") continue;
+                // Skip Google Ads entries in Takeout
+                if (
+                  Array.isArray(item.details) &&
+                  item.details.some((d) =>
+                    /google ads|quảng cáo/i.test(String(d?.name || "")),
+                  )
+                ) {
+                  skippedAds++;
+                  continue;
+                }
+                const ytId = extractYtId(item.titleUrl || item.url || item.id || item.ytId);
+                if (!ytId) continue;
+
+                rawCount++;
+                let ts = Date.now();
+                if (item.time) {
+                  const parsedTime = Date.parse(item.time);
+                  if (!Number.isNaN(parsedTime)) ts = parsedTime;
+                }
+                const pct =
+                  item.progress !== undefined && item.progress !== null
+                    ? Number(item.progress)
+                    : null;
+
+                const prev = entries[ytId];
+                if (!prev) {
+                  entries[ytId] = {
+                    t: ts,
+                    p: pct,
+                    h: 1,
+                    c: 1,
+                    src: "takeout",
+                  };
+                } else {
+                  prev.c += 1;
+                  if (ts > prev.t) prev.t = ts;
+                  if (pct !== null && (prev.p === null || pct > prev.p)) {
+                    prev.p = pct;
+                  }
+                }
+              }
+              return {
+                entries,
+                rawCount,
+                uniqueCount: Object.keys(entries).length,
+                skippedAds,
+              };
+            }
+          } catch {
+            // Fall through to HTML/text scanner
+          }
+        }
+
+        // 2. HTML (Google Takeout watch-history.html) or plain text with YouTube URLs
+        const urlRegex =
+          /(?:youtube\.com\/watch\?[^"'\s<>]*?v=|youtube\.com\/shorts\/|youtu\.be\/)([a-zA-Z0-9_-]{11})/g;
+        const now = Date.now();
+        const isHtmlFile =
+          filename.endsWith(".html") ||
+          filename.endsWith(".htm") ||
+          /<div[^>]+class="[^"]*(?:outer-cell|content-cell)/i.test(text);
+
+        if (isHtmlFile && /(?:outer-cell|content-cell)/i.test(text)) {
+          const delimiter = /outer-cell/i.test(text)
+            ? /(?=<div[^>]+class="[^"]*outer-cell)/i
+            : /(?=<div[^>]+class="[^"]*content-cell)/i;
+          const blocks = text.split(delimiter);
+          for (const block of blocks) {
+            urlRegex.lastIndex = 0;
+            const m = urlRegex.exec(block);
+            if (!m) continue;
+            if (/From Google Ads|Từ Google Ads/i.test(block)) {
+              skippedAds++;
+              continue;
+            }
+            const ytId = m[1];
+            let ts = now;
+            const brMatch = block.match(/<br\s*\/?>([^<]{8,70})<\/div>/i);
+            if (brMatch) {
+              const candidate = brMatch[1].replace(/\u202f/g, " ").trim();
+              let parsedDate = Date.parse(candidate);
+              if (Number.isNaN(parsedDate)) {
+                const viMatch = candidate.match(
+                  /(\d{1,2})\s+thg\s+(\d{1,2}),?\s+(\d{4})(?:,?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/i,
+                );
+                if (viMatch) {
+                  parsedDate = new Date(
+                    Number(viMatch[3]),
+                    Number(viMatch[2]) - 1,
+                    Number(viMatch[1]),
+                    Number(viMatch[4] || 0),
+                    Number(viMatch[5] || 0),
+                    Number(viMatch[6] || 0),
+                  ).getTime();
+                }
+              }
+              if (!Number.isNaN(parsedDate)) ts = parsedDate;
+            }
+            rawCount++;
+            const prev = entries[ytId];
+            if (!prev) {
+              entries[ytId] = {
+                t: ts,
+                p: null,
+                h: 1,
+                c: 1,
+                src: "takeout",
+              };
+            } else {
+              prev.c += 1;
+              if (ts > prev.t) prev.t = ts;
+            }
+          }
+        } else {
+          let match;
+          while ((match = urlRegex.exec(text)) !== null) {
+            const ytId = match[1];
+            rawCount++;
+            const prev = entries[ytId];
+            if (!prev) {
+              entries[ytId] = {
+                t: now,
+                p: null,
+                h: 1,
+                c: 1,
+                src: isHtmlFile ? "takeout" : "url_paste",
+              };
+            } else {
+              prev.c += 1;
+            }
+          }
+        }
+
+        return {
+          entries,
+          rawCount,
+          uniqueCount: Object.keys(entries).length,
+          skippedAds,
+        };
+      }
+
+      function importQuickHistoryInput() {
+        const raw = document.getElementById("quickHistoryInput").value.trim();
+        if (!raw) {
+          return showToast("Vui lòng dán dữ liệu JSON hoặc danh sách link YouTube!", "error");
+        }
+        try {
+          const parsed = parseWatchHistoryText(raw, "paste.txt");
+          if (parsed.uniqueCount === 0) {
+            return showToast("Không tìm thấy video YouTube hợp lệ nào trong nội dung dán.", "error");
+          }
+          mergeWatchHistoryEntries(parsed.entries, "history_script");
+          const matchRes = applyHistoryToPlaylists({ ignoreManualReset: false });
+          document.getElementById("quickHistoryInput").value = "";
+          renderAll();
+          showToast(
+            `Đã đồng bộ ${parsed.uniqueCount} video lịch sử → Tự động hoàn thành ${matchRes.newlyCompleted} video, cập nhật ${matchRes.updatedProgress} video!`,
+            "success",
+          );
+        } catch (e) {
+          showToast("Dữ liệu không hợp lệ!", "error");
+        }
+      }
+
+      // Setup drag & drop events for Takeout dropzone
+      function initTakeoutDropzone() {
+        const zone = document.getElementById("takeoutDropzone");
+        if (!zone) return;
+        ["dragenter", "dragover"].forEach((ev) => {
+          zone.addEventListener(ev, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            zone.classList.add("dropzone-active");
+          });
+        });
+        ["dragleave", "drop"].forEach((ev) => {
+          zone.addEventListener(ev, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            zone.classList.remove("dropzone-active");
+          });
+        });
+        zone.addEventListener("drop", (e) => {
+          const file = e.dataTransfer?.files?.[0];
+          if (file) processTakeoutFile(file);
+        });
+      }
+
+      // =========================================================================
+      // 11. IMPORT PLAYLIST MODAL (YOUTUBE DATA API V3 + CONSOLE SCRIPT)
       // =========================================================================
       function openModal(id) {
         const el = document.getElementById(id);
@@ -1573,7 +3390,6 @@
           '<i class="fa-solid fa-spinner fa-spin"></i> Đang tải danh sách video...';
 
         try {
-          // 1. Metadata
           const plRes = await fetch(
             `https://www.googleapis.com/youtube/v3/playlists?part=snippet&id=${encodeURIComponent(playlistId)}&key=${encodeURIComponent(apiKey)}`,
           );
@@ -1583,7 +3399,6 @@
           const playlistTitle =
             plData.items?.[0]?.snippet?.title || `Playlist ${playlistId}`;
 
-          // 2. Paginated items (up to 500+ videos -> max 15 pages = 750 videos)
           let items = [];
           let pageToken = "";
           let pageCount = 0;
@@ -1603,7 +3418,6 @@
           if (items.length === 0)
             throw new Error("Playlist trống hoặc đang ở chế độ Riêng tư.");
 
-          // 3. Exact durations
           const videoIds = items
             .map(
               (it) =>
@@ -1654,13 +3468,26 @@
 
           state.playlists.unshift(newPl);
           state.activePlaylistId = newPl.id;
-          state.activeVideoId = newPl.videos[0]?.id || null;
+
+          // Auto-match against existing Watch History DB right away!
+          const matchRes = applyHistoryToPlaylists({
+            targetPlaylistId: newPl.id,
+          });
+          const firstUnwatched =
+            newPl.videos.find((v) => !v.completed) || newPl.videos[0];
+          state.activeVideoId = firstUnwatched?.id || null;
+
           saveState();
           closeModal("importModal");
           renderAll();
           initOrLoadPlayer(false);
+
+          const extra =
+            matchRes.newlyCompleted > 0 || matchRes.updatedProgress > 0
+              ? ` — Tự động nhận diện ${matchRes.newlyCompleted} video đã xem từ Lịch sử YT!`
+              : "";
           showToast(
-            `Đã tải "${newPl.name}" (${newPl.videos.length} video)!`,
+            `Đã tải "${newPl.name}" (${newPl.videos.length} video)${extra}`,
             "success",
           );
         } catch (err) {
@@ -1677,7 +3504,7 @@
         const ok = copyToClipboard(CONSOLE_SCRIPT);
         showToast(
           ok
-            ? "Đã copy Script! Hãy dán vào F12 Console trên YouTube."
+            ? "Đã copy Script! Hãy dán vào F12 Console trên trang Playlist YouTube."
             : "Không thể copy tự động.",
           ok ? "success" : "error",
         );
@@ -1692,6 +3519,7 @@
           if (!Array.isArray(parsed.videos) || parsed.videos.length === 0)
             throw new Error("JSON không hợp lệ.");
 
+          const historyBatch = [];
           const newPl = {
             id: generateId("pl"),
             name: parsed.name || "Playlist YouTube",
@@ -1700,20 +3528,42 @@
               const dur = parseDurationToSeconds(v.duration);
               const pct = Math.max(0, Math.min(100, Number(v.progress) || 0));
               const completed = pct >= state.completionThreshold;
+              const ytId = extractYtId(v.id);
+              if (ytId && pct > 0) {
+                historyBatch.push({
+                  ytId,
+                  t: Date.now(),
+                  p: pct,
+                  s: Math.round(dur * (pct / 100)),
+                  d: dur,
+                  h: 1,
+                  src: "playlist_script",
+                });
+              }
               return {
                 id: generateId("v"),
-                ytId: v.id || "",
+                ytId,
                 title: v.title || "Untitled",
                 durationSec: dur,
                 watchedSeconds: Math.round(dur * (pct / 100)),
                 progressPercent: pct,
                 completed,
+                syncSource: pct > 0 ? "playlist_script" : undefined,
+                watchedAt: pct > 0 ? Date.now() : undefined,
               };
             }),
           };
 
+          if (historyBatch.length > 0) {
+            mergeWatchHistoryEntries(historyBatch, "playlist_script");
+          }
+
           state.playlists.unshift(newPl);
           state.activePlaylistId = newPl.id;
+          // Also cross-check with previously stored YouTube watch history
+          const matchRes = applyHistoryToPlaylists({
+            targetPlaylistId: newPl.id,
+          });
           state.activeVideoId =
             (newPl.videos.find((v) => !v.completed) || newPl.videos[0])?.id ||
             null;
@@ -1721,8 +3571,13 @@
           closeModal("importModal");
           renderAll();
           initOrLoadPlayer(false);
+
+          const extra =
+            matchRes.newlyCompleted > 0
+              ? ` (+${matchRes.newlyCompleted} video khớp thêm từ kho Lịch sử YT)`
+              : "";
           showToast(
-            `Đã nhập "${newPl.name}" (${newPl.videos.length} video)!`,
+            `Đã nhập "${newPl.name}" (${newPl.videos.length} video)${extra}!`,
             "success",
           );
         } catch (e) {
@@ -1731,19 +3586,34 @@
       }
 
       // =========================================================================
-      // 8. EXPORT / IMPORT BACKUP & HELPERS
+      // 12. EXPORT / IMPORT BACKUP & HELPERS
       // =========================================================================
       function exportData() {
+        // Keep backup size reasonable by exporting up to 15,000 most recent history records
+        const histKeys = Object.keys(watchHistoryMap);
+        let exportHist = watchHistoryMap;
+        if (histKeys.length > 15000) {
+          histKeys.sort(
+            (a, b) => (watchHistoryMap[b].t || 0) - (watchHistoryMap[a].t || 0),
+          );
+          exportHist = {};
+          for (let i = 0; i < 15000; i++) {
+            exportHist[histKeys[i]] = watchHistoryMap[histKeys[i]];
+          }
+        }
+
         const blob = new Blob(
           [
             JSON.stringify(
               {
-                version: 2,
+                version: 3,
                 exportedAt: new Date().toISOString(),
                 playlists: state.playlists,
                 playbackSpeed: state.playbackSpeed,
                 autoNext: state.autoNext,
                 completionThreshold: state.completionThreshold,
+                autoCompleteFromHistory: state.autoCompleteFromHistory,
+                watchHistory: exportHist,
               },
               null,
               2,
@@ -1757,7 +3627,7 @@
         a.download = `yt-auto-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast("Đã xuất file sao lưu JSON!", "success");
+        showToast("Đã xuất file sao lưu JSON (kèm kho lịch sử)!", "success");
       }
 
       function importData(event) {
@@ -1780,6 +3650,13 @@
             if (parsed.autoNext !== undefined) state.autoNext = parsed.autoNext;
             if (parsed.completionThreshold)
               state.completionThreshold = parsed.completionThreshold;
+            if (parsed.autoCompleteFromHistory !== undefined) {
+              state.autoCompleteFromHistory = parsed.autoCompleteFromHistory;
+            }
+            if (parsed.watchHistory && typeof parsed.watchHistory === "object") {
+              mergeWatchHistoryEntries(parsed.watchHistory, "takeout");
+            }
+            applyHistoryToPlaylists();
             saveState();
             renderAll();
             initOrLoadPlayer(false);
@@ -1859,6 +3736,39 @@
         return `${sec} giây`;
       }
 
+      function formatShortDate(ts) {
+        try {
+          return new Date(ts).toLocaleDateString("vi-VN", {
+            day: "2-digit",
+            month: "2-digit",
+          });
+        } catch {
+          return "";
+        }
+      }
+
+      function formatFullDate(ts) {
+        try {
+          return new Date(ts).toLocaleString("vi-VN", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+        } catch {
+          return "";
+        }
+      }
+
+      function formatRelativeDate(ts) {
+        const diffSec = Math.floor((Date.now() - ts) / 1000);
+        if (diffSec < 60) return "vừa xong";
+        if (diffSec < 3600) return `${Math.floor(diffSec / 60)} phút trước`;
+        if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} giờ trước`;
+        return formatShortDate(ts);
+      }
+
       function escapeHtml(str) {
         return String(str || "")
           .replace(/&/g, "&amp;")
@@ -1869,6 +3779,9 @@
       }
 
       function copyToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
         const ta = document.createElement("textarea");
         ta.value = text;
         ta.style.position = "fixed";
@@ -1905,15 +3818,25 @@
           toast.style.transform = "translateX(20px)";
           toast.style.transition = "all 0.25s ease";
           setTimeout(() => toast.remove(), 250);
-        }, 3000);
+        }, 3500);
       }
 
       // =========================================================================
-      // 9. BOOTSTRAP
+      // 13. BOOTSTRAP
       // =========================================================================
-      window.addEventListener("DOMContentLoaded", () => {
+      window.addEventListener("DOMContentLoaded", async () => {
         loadState();
+        initTakeoutDropzone();
+        watchHistoryMap = await HistoryDB.load();
+        applyHistoryToPlaylists();
         renderAll();
+
+        // Ping Live Sync Userscript bridge if installed
+        pingLiveBridge(false);
+        setTimeout(() => {
+          if (!liveBridgeConnected) pingLiveBridge(false);
+        }, 800);
+
         if (window.YT && window.YT.Player) {
           isYtApiReady = true;
           initOrLoadPlayer(false);
