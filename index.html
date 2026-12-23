@@ -1,0 +1,1924 @@
+<!doctype html>
+<html lang="vi" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      YT Progress Tracker — Tự động theo dõi tiến độ Playlist YouTube
+    </title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Font Awesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+            },
+            colors: {
+              ytbg: "#0f0f0f",
+              ytcard: "#18181b",
+              ytborder: "#27272a",
+              ytred: "#ff0033",
+              ytgreen: "#10b981",
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      body {
+        background-color: #0f0f0f;
+        color: #f4f4f5;
+        font-family: "Inter", sans-serif;
+      }
+
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0f0f0f;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #27272a;
+        border-radius: 9999px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #3f3f46;
+      }
+
+      /* Toast animation */
+      @keyframes slideInRight {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+      .toast-enter {
+        animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+    </style>
+  </head>
+  <body
+    class="min-h-screen flex flex-col selection:bg-ytred selection:text-white"
+  >
+    <!-- ==================== TOP NAVIGATION ==================== -->
+    <header
+      class="sticky top-0 z-30 bg-[#0f0f0f]/95 backdrop-blur-md border-b border-ytborder"
+    >
+      <div
+        class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3"
+      >
+        <!-- Brand -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div
+            class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#ff0033] to-rose-700 flex items-center justify-center shadow-lg shadow-red-900/30 shrink-0"
+          >
+            <i class="fa-solid fa-play text-white text-sm ml-0.5"></i>
+          </div>
+          <div class="truncate">
+            <h1
+              class="text-base sm:text-lg font-bold tracking-tight text-white truncate"
+            >
+              YT Progress <span class="text-ytred">Tracker</span>
+            </h1>
+            <p class="text-[11px] text-zinc-400 hidden sm:block">
+              Tự động lưu từng giây xem qua YouTube IFrame API
+            </p>
+          </div>
+        </div>
+
+        <!-- Playlist Selector (Desktop) -->
+        <div class="hidden lg:flex items-center gap-2 flex-1 max-w-md mx-4">
+          <div class="relative flex-1">
+            <select
+              id="playlistSelectDesktop"
+              onchange="switchPlaylist(this.value)"
+              class="w-full appearance-none bg-[#18181b] border border-ytborder hover:border-zinc-600 text-white font-medium text-sm rounded-xl pl-3.5 pr-9 py-2 focus:outline-none focus:border-ytred transition cursor-pointer truncate"
+            ></select>
+            <i
+              class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 text-xs pointer-events-none"
+            ></i>
+          </div>
+          <button
+            onclick="confirmDeletePlaylist()"
+            title="Xóa playlist hiện tại"
+            class="p-2 rounded-xl bg-ytcard hover:bg-red-950/80 border border-ytborder text-zinc-400 hover:text-red-400 transition text-sm"
+          >
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            onclick="openImportModal()"
+            class="px-3.5 py-2 rounded-xl bg-ytred hover:bg-red-600 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-md shadow-red-900/20"
+          >
+            <i class="fa-solid fa-plus"></i>
+            <span>Nhập Playlist</span>
+          </button>
+
+          <div class="h-6 w-px bg-ytborder mx-0.5 hidden sm:block"></div>
+
+          <button
+            onclick="exportData()"
+            title="Xuất sao lưu JSON"
+            class="p-2.5 rounded-xl bg-ytcard hover:bg-zinc-800 border border-ytborder text-zinc-300 hover:text-white transition text-sm"
+          >
+            <i class="fa-solid fa-download"></i>
+          </button>
+          <label
+            title="Khôi phục sao lưu JSON"
+            class="p-2.5 rounded-xl bg-ytcard hover:bg-zinc-800 border border-ytborder text-zinc-300 hover:text-white transition text-sm cursor-pointer"
+          >
+            <i class="fa-solid fa-upload"></i>
+            <input
+              type="file"
+              id="importFileInput"
+              accept=".json"
+              class="hidden"
+              onchange="importData(event)"
+            />
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN 2-COLUMN LAYOUT ==================== -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5">
+      <!-- Mobile Playlist Selector -->
+      <div class="flex lg:hidden items-center gap-2 mb-4">
+        <div class="relative flex-1">
+          <select
+            id="playlistSelectMobile"
+            onchange="switchPlaylist(this.value)"
+            class="w-full appearance-none bg-ytcard border border-ytborder text-white font-medium text-sm rounded-xl pl-3.5 pr-9 py-2.5 focus:outline-none focus:border-ytred truncate"
+          ></select>
+          <i
+            class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 text-xs pointer-events-none"
+          ></i>
+        </div>
+        <button
+          onclick="confirmDeletePlaylist()"
+          class="p-2.5 rounded-xl bg-ytcard border border-ytborder text-zinc-400 hover:text-red-400 text-sm"
+        >
+          <i class="fa-solid fa-trash-can"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- ==================== LEFT COLUMN: PLAYER & ANALYTICS ==================== -->
+        <div class="lg:col-span-8 flex flex-col gap-5">
+          <!-- Video Player Card -->
+          <section
+            class="bg-ytcard border border-ytborder rounded-2xl overflow-hidden shadow-2xl"
+          >
+            <!-- IFrame Player Wrapper -->
+            <div class="w-full aspect-video bg-black relative">
+              <div id="ytPlayerMount" class="w-full h-full"></div>
+              <div
+                id="playerPlaceholder"
+                class="hidden absolute inset-0 flex flex-col items-center justify-center text-zinc-500 p-6 text-center bg-zinc-950"
+              >
+                <i class="fa-brands fa-youtube text-5xl text-zinc-700 mb-3"></i>
+                <p class="text-sm font-medium text-zinc-400">
+                  Chọn một video bên danh sách để bắt đầu học và tự động lưu
+                  tiến độ.
+                </p>
+              </div>
+            </div>
+
+            <!-- Player Info & Live Status Bar -->
+            <div class="p-4 sm:p-5 flex flex-col gap-3">
+              <div
+                class="flex flex-col sm:flex-row sm:items-start justify-between gap-3"
+              >
+                <div class="min-w-0 flex-1">
+                  <h2
+                    id="currentVideoTitle"
+                    class="text-base sm:text-lg font-bold text-white leading-snug line-clamp-2"
+                  >
+                    Đang tải video...
+                  </h2>
+                  <!-- Live Auto-Tracking Indicator -->
+                  <div class="flex flex-wrap items-center gap-3 mt-2 text-xs">
+                    <div
+                      id="trackingBadge"
+                      class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-zinc-900 border border-ytborder text-zinc-400"
+                    >
+                      <span
+                        id="trackingDot"
+                        class="w-2 h-2 rounded-full bg-zinc-500"
+                      ></span>
+                      <span id="trackingText">Sẵn sàng tự động theo dõi</span>
+                    </div>
+                    <span id="currentTimeInfo" class="font-mono text-zinc-400"
+                      >0:00 / 0:00 (0%)</span
+                    >
+                  </div>
+                </div>
+
+                <!-- Quick Controls -->
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    onclick="toggleCurrentVideoDone()"
+                    id="btnMarkCurrentDone"
+                    class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-emerald-950 border border-ytborder hover:border-ytgreen/50 text-zinc-200 hover:text-ytgreen text-xs font-semibold transition flex items-center gap-1.5"
+                  >
+                    <i class="fa-regular fa-circle-check"></i>
+                    <span>Đánh dấu xong</span>
+                  </button>
+                  <button
+                    onclick="playNextUncompleted(true)"
+                    class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-ytborder text-white text-xs font-semibold transition flex items-center gap-1.5"
+                  >
+                    <i class="fa-solid fa-forward-step"></i>
+                    <span>Bài tiếp</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Auto-Next & Completion Threshold Bar -->
+              <div
+                class="pt-3 border-t border-ytborder/70 flex flex-wrap items-center justify-between gap-4 text-xs"
+              >
+                <!-- Auto-Next Toggle -->
+                <label
+                  class="inline-flex items-center gap-2.5 cursor-pointer select-none"
+                >
+                  <input
+                    type="checkbox"
+                    id="autoNextToggle"
+                    onchange="toggleAutoNext(this.checked)"
+                    class="sr-only peer"
+                    checked
+                  />
+                  <div
+                    class="w-9 h-5 bg-zinc-800 rounded-full peer peer-checked:bg-ytgreen relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"
+                  ></div>
+                  <span class="text-zinc-300 font-medium"
+                    >Tự động chuyển bài khi xem xong</span
+                  >
+                </label>
+
+                <!-- Threshold Setting -->
+                <div class="flex items-center gap-2 text-zinc-400">
+                  <span>Tính là hoàn thành khi đạt:</span>
+                  <select
+                    id="thresholdSelect"
+                    onchange="updateThreshold(this.value)"
+                    class="bg-[#0f0f0f] border border-ytborder rounded-lg px-2 py-1 text-white font-semibold focus:outline-none focus:border-ytred"
+                  >
+                    <option value="80">80%</option>
+                    <option value="85" selected>85%</option>
+                    <option value="90">90%</option>
+                    <option value="95">95%</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Overall Playlist Dashboard & Analytics -->
+          <section
+            class="bg-ytcard border border-ytborder rounded-2xl p-5 flex flex-col gap-5"
+          >
+            <!-- Header & Percentages -->
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div class="min-w-0">
+                <div
+                  class="text-[11px] font-semibold uppercase tracking-wider text-ytred mb-1"
+                >
+                  Tổng quan Playlist
+                </div>
+                <h3
+                  id="activePlaylistTitle"
+                  class="text-lg font-bold text-white truncate"
+                >
+                  Đang tải...
+                </h3>
+              </div>
+              <div class="flex items-center gap-4">
+                <div class="text-right">
+                  <div
+                    id="percentByTime"
+                    class="text-2xl sm:text-3xl font-extrabold text-ytgreen leading-none"
+                  >
+                    0%
+                  </div>
+                  <div class="text-[11px] text-zinc-400 mt-1">
+                    theo thời gian thực
+                  </div>
+                </div>
+                <div class="h-9 w-px bg-ytborder"></div>
+                <div class="text-right">
+                  <div
+                    id="percentByVideo"
+                    class="text-xl font-bold text-zinc-200 leading-none"
+                  >
+                    0%
+                  </div>
+                  <div class="text-[11px] text-zinc-400 mt-1">
+                    theo số video
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dual Progress Bars -->
+            <div class="space-y-2">
+              <div>
+                <div
+                  class="flex justify-between text-[11px] text-zinc-400 mb-1"
+                >
+                  <span>Tiến độ thời lượng đã xem</span>
+                  <span id="barTimeLabel" class="font-mono text-zinc-200"
+                    >0p / 0p</span
+                  >
+                </div>
+                <div
+                  class="w-full h-3 bg-[#0f0f0f] rounded-full overflow-hidden border border-ytborder/60 p-0.5"
+                >
+                  <div
+                    id="timeProgressBar"
+                    class="h-full rounded-full bg-gradient-to-r from-ytred via-rose-500 to-ytgreen transition-all duration-300"
+                    style="width: 0%"
+                  ></div>
+                </div>
+              </div>
+              <div>
+                <div
+                  class="flex justify-between text-[11px] text-zinc-400 mb-1"
+                >
+                  <span>Số video hoàn thành</span>
+                  <span id="barVideoLabel" class="font-mono text-zinc-300"
+                    >0 / 0 video</span
+                  >
+                </div>
+                <div
+                  class="w-full h-1.5 bg-[#0f0f0f] rounded-full overflow-hidden"
+                >
+                  <div
+                    id="videoProgressBar"
+                    class="h-full rounded-full bg-zinc-400 transition-all duration-300"
+                    style="width: 0%"
+                  ></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stats Grid + Speed Calculator -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              <div class="bg-[#0f0f0f] border border-ytborder rounded-xl p-3.5">
+                <div
+                  class="flex items-center justify-between text-zinc-400 text-xs mb-1"
+                >
+                  <span>Video hoàn thành</span>
+                  <i class="fa-solid fa-circle-check text-ytgreen"></i>
+                </div>
+                <div id="statVideosDone" class="text-lg font-bold text-white">
+                  0 / 0
+                </div>
+              </div>
+
+              <div class="bg-[#0f0f0f] border border-ytborder rounded-xl p-3.5">
+                <div
+                  class="flex items-center justify-between text-zinc-400 text-xs mb-1"
+                >
+                  <span
+                    >Thời gian còn lại (<span id="speedLabel">1x</span>)</span
+                  >
+                  <i class="fa-solid fa-hourglass-half text-amber-400"></i>
+                </div>
+                <div
+                  id="statRemaining"
+                  class="text-lg font-bold text-amber-400"
+                >
+                  0 phút
+                </div>
+              </div>
+
+              <div
+                class="bg-[#0f0f0f] border border-ytborder rounded-xl p-3.5 flex flex-col justify-between"
+              >
+                <div
+                  class="text-zinc-400 text-xs mb-1.5 flex items-center gap-1.5"
+                >
+                  <i class="fa-solid fa-gauge-high text-ytred"></i> Tốc độ tính
+                  giờ
+                </div>
+                <div id="speedButtons" class="grid grid-cols-5 gap-1">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================== RIGHT COLUMN: VIDEO QUEUE ==================== -->
+        <aside
+          class="lg:col-span-4 bg-ytcard border border-ytborder rounded-2xl flex flex-col overflow-hidden lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)]"
+        >
+          <!-- Queue Header -->
+          <div class="p-4 border-b border-ytborder space-y-3 bg-[#141417]">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-list-ol text-ytred"></i>
+                Danh sách bài học
+              </h3>
+              <span id="queueSummary" class="text-xs font-mono text-zinc-400"
+                >0 / 0</span
+              >
+            </div>
+
+            <!-- Search -->
+            <div class="relative">
+              <i
+                class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"
+              ></i>
+              <input
+                type="text"
+                id="searchInput"
+                oninput="handleSearch(this.value)"
+                placeholder="Tìm video trong danh sách..."
+                class="w-full bg-[#0f0f0f] border border-ytborder rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-ytred transition"
+              />
+            </div>
+
+            <!-- Filter Tabs -->
+            <div
+              id="filterTabs"
+              class="grid grid-cols-4 gap-1 bg-[#0f0f0f] p-1 rounded-xl border border-ytborder text-[11px] font-medium"
+            >
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Scrollable Video List -->
+          <div
+            id="videoListContainer"
+            class="flex-1 overflow-y-auto p-2.5 space-y-2 max-h-[60vh] lg:max-h-none"
+          >
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Queue Footer Actions -->
+          <div
+            class="p-3 border-t border-ytborder bg-[#141417] flex items-center justify-between gap-2 text-xs"
+          >
+            <button
+              onclick="markAllVideos(true)"
+              class="flex-1 py-1.5 px-2 rounded-lg bg-zinc-800 hover:bg-emerald-950 text-zinc-300 hover:text-ytgreen transition font-medium"
+            >
+              <i class="fa-solid fa-check-double mr-1"></i> Xong tất cả
+            </button>
+            <button
+              onclick="confirmResetProgress()"
+              class="flex-1 py-1.5 px-2 rounded-lg bg-zinc-800 hover:bg-amber-950 text-zinc-300 hover:text-amber-400 transition font-medium"
+            >
+              <i class="fa-solid fa-rotate-left mr-1"></i> Đặt lại 0%
+            </button>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- ==================== MODAL: IMPORT PLAYLIST ==================== -->
+    <div
+      id="importModal"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+    >
+      <div
+        class="bg-ytcard border border-ytborder rounded-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl"
+      >
+        <div
+          class="px-5 py-4 border-b border-ytborder flex items-center justify-between"
+        >
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <i class="fa-brands fa-youtube text-ytred text-lg"></i> Nhập
+            Playlist YouTube
+          </h3>
+          <button
+            onclick="closeModal('importModal')"
+            class="w-8 h-8 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Tabs -->
+        <div
+          class="grid grid-cols-2 border-b border-ytborder bg-[#121215] text-xs sm:text-sm font-semibold"
+        >
+          <button
+            onclick="switchImportTab('api')"
+            id="tabBtn-api"
+            class="py-3 border-b-2 border-ytred text-white transition"
+          >
+            <i class="fa-solid fa-key text-sky-400 mr-1.5"></i> YouTube Data API
+            v3
+          </button>
+          <button
+            onclick="switchImportTab('script')"
+            id="tabBtn-script"
+            class="py-3 border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 transition"
+          >
+            <i class="fa-solid fa-code text-amber-400 mr-1.5"></i> Console
+            Script (Kèm tiến độ cũ)
+          </button>
+        </div>
+
+        <!-- Content -->
+        <div class="p-5 overflow-y-auto space-y-4">
+          <!-- TAB 1: API V3 -->
+          <div id="tabContent-api" class="space-y-4">
+            <div
+              class="bg-[#0f0f0f] border border-ytborder rounded-xl p-3.5 text-xs text-zinc-400 leading-relaxed"
+            >
+              Dán <b>API Key</b> và <b>link Playlist YouTube</b>. Ứng dụng sẽ tự
+              động tải tên playlist, toàn bộ video (hỗ trợ phân trang lên tới
+              500+ video) và thời lượng chính xác. API Key chỉ lưu trên trình
+              duyệt của bạn.
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-medium text-zinc-300 mb-1"
+                  >YouTube Data API v3 Key *</label
+                >
+                <input
+                  type="password"
+                  id="apiKeyInput"
+                  placeholder="AIzaSy..."
+                  class="w-full bg-[#0f0f0f] border border-ytborder rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-ytred"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-zinc-300 mb-1"
+                  >Link Playlist YouTube (hoặc Playlist ID) *</label
+                >
+                <input
+                  type="text"
+                  id="apiPlaylistUrl"
+                  placeholder="https://youtube.com/playlist?list=PL..."
+                  class="w-full bg-[#0f0f0f] border border-ytborder rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-ytred"
+                />
+              </div>
+            </div>
+
+            <div
+              id="apiErrorBox"
+              class="hidden p-3 rounded-xl bg-red-950/60 border border-red-800/60 text-red-300 text-xs"
+            ></div>
+
+            <button
+              id="apiFetchBtn"
+              onclick="importFromYouTubeApi()"
+              class="w-full py-2.5 rounded-xl bg-ytred hover:bg-red-600 text-white font-semibold text-sm transition flex items-center justify-center gap-2"
+            >
+              <i class="fa-solid fa-cloud-arrow-down"></i> Tải Playlist ngay
+            </button>
+          </div>
+
+          <!-- TAB 2: CONSOLE SCRIPT -->
+          <div id="tabContent-script" class="hidden space-y-4">
+            <div
+              class="bg-[#0f0f0f] border border-ytborder rounded-xl p-4 space-y-2.5 text-xs text-zinc-300"
+            >
+              <p class="font-semibold text-white">
+                Dùng cách này nếu bạn muốn kéo luôn thanh đỏ đã xem trước đó
+                trên YouTube.com:
+              </p>
+              <ol class="list-decimal list-inside space-y-1 text-zinc-400">
+                <li>
+                  Mở trang playlist trên YouTube, cuộn xuống cuối để tải hết
+                  video.
+                </li>
+                <li>
+                  Nhấn
+                  <kbd
+                    class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200 font-mono"
+                    >F12</kbd
+                  >
+                  → tab <b>Console</b> → dán code vừa copy rồi Enter.
+                </li>
+                <li>Dán chuỗi JSON kết quả vào ô bên dưới.</li>
+              </ol>
+              <button
+                onclick="copyConsoleScript()"
+                class="w-full sm:w-auto px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white text-xs font-semibold transition flex items-center justify-center gap-2"
+              >
+                <i class="fa-regular fa-copy text-amber-400"></i> 1-Click Copy
+                Script Console
+              </button>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-zinc-400 mb-1.5"
+                >Dán chuỗi JSON từ Console:</label
+              >
+              <textarea
+                id="scriptJsonInput"
+                rows="4"
+                placeholder='{"name": "...", "videos": [...]}'
+                class="w-full bg-[#0f0f0f] border border-ytborder rounded-xl p-3 text-xs font-mono text-zinc-200 focus:outline-none focus:border-ytred"
+              ></textarea>
+            </div>
+            <button
+              onclick="importFromConsoleJson()"
+              class="w-full py-2.5 rounded-xl bg-ytred hover:bg-red-600 text-white font-semibold text-sm transition"
+            >
+              Nhập Playlist từ JSON
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: CONFIRMATION ==================== -->
+    <div
+      id="confirmModal"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+    >
+      <div
+        class="bg-ytcard border border-ytborder rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl"
+      >
+        <div class="flex items-start gap-3">
+          <div
+            class="w-10 h-10 rounded-xl bg-red-950/80 text-ytred flex items-center justify-center shrink-0"
+          >
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <div>
+            <h3 id="confirmTitle" class="text-base font-bold text-white">
+              Xác nhận
+            </h3>
+            <p
+              id="confirmMessage"
+              class="text-xs text-zinc-400 mt-1 leading-relaxed"
+            ></p>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button
+            onclick="closeModal('confirmModal')"
+            class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-semibold"
+          >
+            Hủy
+          </button>
+          <button
+            id="confirmActionBtn"
+            class="px-4 py-2 rounded-xl bg-ytred hover:bg-red-600 text-white text-xs font-semibold"
+          >
+            Đồng ý
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TOAST CONTAINER ==================== -->
+    <div
+      id="toastContainer"
+      class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"
+    ></div>
+
+    <!-- ==================== YOUTUBE IFRAME PLAYER API ==================== -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+      // =========================================================================
+      // 1. CONSTANTS & DEFAULT SAMPLE DATA
+      // =========================================================================
+      const STORAGE_KEY = "yt_auto_tracker_v2";
+      const API_KEY_STORAGE = "yt_auto_tracker_apikey";
+      const SPEEDS = [1, 1.25, 1.5, 1.75, 2];
+
+      const CONSOLE_SCRIPT = `(() => {
+  const title = document.querySelector('yt-page-header-view-model h1, yt-dynamic-sizing-formatted-string yt-formatted-string, h1.ytd-playlist-header-renderer')?.innerText?.trim() || document.title.replace(' - YouTube', '');
+  const items = [...document.querySelectorAll('ytd-playlist-video-renderer')].map(v => {
+    const a = v.querySelector('a#video-title');
+    const match = (a?.href || '').match(/[?&]v=([^&]+)/);
+    const timeText = v.querySelector('.yt-badge-shape__text, badge-shape .badge-shape-wiz__text, span.ytd-thumbnail-overlay-time-status-renderer')?.innerText?.trim() || '0:00';
+    const bar = v.querySelector('ytd-thumbnail-overlay-resume-playback-renderer #progress, .ytThumbnailOverlayProgressBarHostWatchedProgressBarSegment');
+    const prog = bar ? Math.round(parseFloat(bar.style.width) || 0) : 0;
+    return { id: match ? match[1] : '', title: a?.innerText?.trim() || 'Untitled', duration: timeText, progress: prog };
+  }).filter(x => x.id);
+  const data = JSON.stringify({ name: title, videos: items });
+  if (typeof copy === 'function') { copy(data); console.log('Đã copy ' + items.length + ' video! Hãy dán vào ứng dụng.'); } else { console.log(data); }
+})();`;
+
+      function createSamplePlaylist() {
+        return {
+          id: "pl_sample_web",
+          name: "Khóa học Web Cơ bản (Playlist mẫu)",
+          createdAt: Date.now(),
+          videos: [
+            {
+              id: "v_s1",
+              ytId: "qz0aGYrrlhU",
+              title: "HTML Tutorial for Beginners: HTML Crash Course",
+              durationSec: 3640,
+              watchedSeconds: 3640,
+              progressPercent: 100,
+              completed: true,
+            },
+            {
+              id: "v_s2",
+              ytId: "W6NZfCO5SIk",
+              title:
+                "JavaScript Tutorial for Beginners: Learn JavaScript in 1 Hour",
+              durationSec: 2895,
+              watchedSeconds: 920,
+              progressPercent: 32,
+              completed: false,
+            },
+            {
+              id: "v_s3",
+              ytId: "SqcY0GlETPk",
+              title: "React Tutorial for Beginners",
+              durationSec: 4810,
+              watchedSeconds: 0,
+              progressPercent: 0,
+              completed: false,
+            },
+            {
+              id: "v_s4",
+              ytId: "Oe421EPjeBE",
+              title: "Node.js and Express.js - Full Course",
+              durationSec: 5400,
+              watchedSeconds: 0,
+              progressPercent: 0,
+              completed: false,
+            },
+          ],
+        };
+      }
+
+      // =========================================================================
+      // 2. STATE & PLAYER VARIABLES
+      // =========================================================================
+      let state = {
+        playlists: [],
+        activePlaylistId: null,
+        activeVideoId: null, // internal id
+        playbackSpeed: 1,
+        autoNext: true,
+        completionThreshold: 85,
+        searchQuery: "",
+        filterStatus: "all", // 'all' | 'unwatched' | 'watching' | 'completed'
+      };
+
+      let ytPlayer = null;
+      let isYtApiReady = false;
+      let progressPollInterval = null;
+      let pendingAutoplay = false;
+
+      // =========================================================================
+      // 3. LOCALSTORAGE PERSISTENCE
+      // =========================================================================
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (
+              Array.isArray(parsed.playlists) &&
+              parsed.playlists.length > 0
+            ) {
+              state.playlists = parsed.playlists;
+              state.activePlaylistId =
+                parsed.activePlaylistId || parsed.playlists[0].id;
+              state.activeVideoId = parsed.activeVideoId || null;
+              state.playbackSpeed = parsed.playbackSpeed || 1;
+              state.autoNext =
+                parsed.autoNext !== undefined ? parsed.autoNext : true;
+              state.completionThreshold = parsed.completionThreshold || 85;
+            } else {
+              initDefaultState();
+            }
+          } else {
+            initDefaultState();
+          }
+        } catch (e) {
+          console.error("Lỗi đọc localStorage:", e);
+          initDefaultState();
+        }
+
+        const savedKey = localStorage.getItem(API_KEY_STORAGE);
+        if (savedKey) document.getElementById("apiKeyInput").value = savedKey;
+        document.getElementById("autoNextToggle").checked = state.autoNext;
+        document.getElementById("thresholdSelect").value = String(
+          state.completionThreshold,
+        );
+
+        // Ensure activeVideoId points to a valid video
+        const pl = getActivePlaylist();
+        if (pl && pl.videos.length > 0) {
+          const exists = pl.videos.some((v) => v.id === state.activeVideoId);
+          if (!exists) {
+            const firstUnwatched =
+              pl.videos.find((v) => !v.completed) || pl.videos[0];
+            state.activeVideoId = firstUnwatched.id;
+          }
+        }
+      }
+
+      function initDefaultState() {
+        const sample = createSamplePlaylist();
+        state.playlists = [sample];
+        state.activePlaylistId = sample.id;
+        state.activeVideoId = sample.videos[1].id; // partially watched demo
+        saveState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              playlists: state.playlists,
+              activePlaylistId: state.activePlaylistId,
+              activeVideoId: state.activeVideoId,
+              playbackSpeed: state.playbackSpeed,
+              autoNext: state.autoNext,
+              completionThreshold: state.completionThreshold,
+            }),
+          );
+        } catch (e) {
+          console.error("Lỗi lưu localStorage:", e);
+        }
+      }
+
+      function getActivePlaylist() {
+        return (
+          state.playlists.find((p) => p.id === state.activePlaylistId) ||
+          state.playlists[0]
+        );
+      }
+
+      function getActiveVideo() {
+        const pl = getActivePlaylist();
+        if (!pl) return null;
+        return pl.videos.find((v) => v.id === state.activeVideoId) || null;
+      }
+
+      // =========================================================================
+      // 4. YOUTUBE IFRAME PLAYER API & AUTO-TRACKING
+      // =========================================================================
+      window.onYouTubeIframeAPIReady = function () {
+        isYtApiReady = true;
+        initOrLoadPlayer(false);
+      };
+
+      function initOrLoadPlayer(autoplay = false) {
+        if (!isYtApiReady) return;
+        const video = getActiveVideo();
+        const placeholder = document.getElementById("playerPlaceholder");
+
+        if (!video || !video.ytId) {
+          placeholder.classList.remove("hidden");
+          setTrackingStatus("idle", "Chưa chọn video");
+          return;
+        }
+
+        placeholder.classList.add("hidden");
+        const resumeSec = video.completed
+          ? 0
+          : Math.floor(video.watchedSeconds || 0);
+
+        if (!ytPlayer) {
+          ytPlayer = new YT.Player("ytPlayerMount", {
+            width: "100%",
+            height: "100%",
+            videoId: video.ytId,
+            playerVars: {
+              rel: 0,
+              modestbranding: 1,
+              start: resumeSec,
+              autoplay: autoplay ? 1 : 0,
+            },
+            events: {
+              onReady: onPlayerReady,
+              onStateChange: onPlayerStateChange,
+            },
+          });
+        } else {
+          if (autoplay) {
+            ytPlayer.loadVideoById({
+              videoId: video.ytId,
+              startSeconds: resumeSec,
+            });
+          } else {
+            ytPlayer.cueVideoById({
+              videoId: video.ytId,
+              startSeconds: resumeSec,
+            });
+          }
+        }
+
+        updateCurrentVideoUI();
+      }
+
+      function onPlayerReady() {
+        const video = getActiveVideo();
+        if (video && video.watchedSeconds > 5 && !video.completed) {
+          showToast(
+            `Đã tự động tua tới ${formatClock(video.watchedSeconds)} (lần xem trước)`,
+            "info",
+          );
+        }
+        if (pendingAutoplay) {
+          pendingAutoplay = false;
+          ytPlayer.playVideo();
+        }
+        setTrackingStatus("idle", "Sẵn sàng tự động theo dõi");
+      }
+
+      function onPlayerStateChange(event) {
+        const st = event.data;
+
+        if (st === YT.PlayerState.PLAYING) {
+          startProgressPolling();
+          setTrackingStatus("playing", "Đang tự động theo dõi...");
+        } else {
+          stopProgressPolling();
+
+          if (st === YT.PlayerState.PAUSED) {
+            recordCurrentProgress(true);
+            const timeStr = new Date().toLocaleTimeString("vi-VN", {
+              hour: "2-digit",
+              minute: "2-digit",
+              second: "2-digit",
+            });
+            setTrackingStatus("saved", `Đã tạm dừng • Lưu lúc ${timeStr}`);
+          } else if (st === YT.PlayerState.ENDED) {
+            handleVideoEnded();
+          }
+        }
+      }
+
+      function startProgressPolling() {
+        stopProgressPolling();
+        recordCurrentProgress(false);
+        progressPollInterval = setInterval(() => {
+          recordCurrentProgress(false);
+        }, 2000);
+      }
+
+      function stopProgressPolling() {
+        if (progressPollInterval) {
+          clearInterval(progressPollInterval);
+          progressPollInterval = null;
+        }
+      }
+
+      function recordCurrentProgress(forceSaveToast = false) {
+        if (!ytPlayer || typeof ytPlayer.getCurrentTime !== "function") return;
+        const video = getActiveVideo();
+        if (!video) return;
+
+        const current = ytPlayer.getCurrentTime() || 0;
+        const duration = ytPlayer.getDuration() || video.durationSec || 0;
+        if (duration <= 0) return;
+
+        // Update duration if API had 0
+        if (!video.durationSec || Math.abs(video.durationSec - duration) > 3) {
+          video.durationSec = Math.floor(duration);
+        }
+
+        video.watchedSeconds = Math.max(
+          0,
+          Math.min(video.durationSec, Math.floor(current)),
+        );
+        video.progressPercent = Math.min(
+          100,
+          Math.round((video.watchedSeconds / video.durationSec) * 100),
+        );
+
+        let justCompleted = false;
+        if (
+          !video.completed &&
+          video.progressPercent >= state.completionThreshold
+        ) {
+          video.completed = true;
+          justCompleted = true;
+        }
+
+        saveState();
+
+        // Update UI smoothly without rebuilding the entire video queue every 2s
+        updateCurrentVideoUI();
+        updateVideoItemProgressDOM(video);
+        renderDashboard();
+        renderPlaylistSelectors();
+
+        const timeStr = new Date().toLocaleTimeString("vi-VN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+        setTrackingStatus(
+          "playing",
+          `Đang tự động theo dõi • Đã lưu lúc ${timeStr}`,
+        );
+
+        if (justCompleted) {
+          showToast(
+            `Đã đạt ${state.completionThreshold}%! Tự động đánh dấu hoàn thành.`,
+            "success",
+          );
+          renderFilterTabs();
+        }
+      }
+
+      function handleVideoEnded() {
+        const video = getActiveVideo();
+        if (video) {
+          video.watchedSeconds = video.durationSec || video.watchedSeconds;
+          video.progressPercent = 100;
+          video.completed = true;
+          saveState();
+          renderAll();
+        }
+
+        const timeStr = new Date().toLocaleTimeString("vi-VN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+        setTrackingStatus("saved", `Đã hoàn thành • Lưu lúc ${timeStr}`);
+
+        if (state.autoNext) {
+          playNextUncompleted(true);
+        } else {
+          showToast(
+            "Video đã kết thúc và được đánh dấu hoàn thành!",
+            "success",
+          );
+        }
+      }
+
+      function setTrackingStatus(mode, text) {
+        const dot = document.getElementById("trackingDot");
+        const label = document.getElementById("trackingText");
+        label.textContent = text;
+        if (mode === "playing") {
+          dot.className = "w-2 h-2 rounded-full bg-ytgreen animate-pulse";
+        } else if (mode === "saved") {
+          dot.className = "w-2 h-2 rounded-full bg-sky-400";
+        } else {
+          dot.className = "w-2 h-2 rounded-full bg-zinc-500";
+        }
+      }
+
+      function playVideoById(videoId) {
+        const pl = getActivePlaylist();
+        const video = pl?.videos.find((v) => v.id === videoId);
+        if (!video) return;
+
+        // Save previous before switching
+        if (
+          ytPlayer &&
+          typeof ytPlayer.getPlayerState === "function" &&
+          ytPlayer.getPlayerState() === YT.PlayerState.PLAYING
+        ) {
+          recordCurrentProgress(false);
+        }
+
+        state.activeVideoId = video.id;
+        saveState();
+
+        if (isYtApiReady) {
+          initOrLoadPlayer(true);
+        } else {
+          pendingAutoplay = true;
+        }
+
+        renderVideoList();
+        updateCurrentVideoUI();
+      }
+
+      function playNextUncompleted(fromEnd = false) {
+        const pl = getActivePlaylist();
+        if (!pl || pl.videos.length === 0) return;
+
+        const currentIdx = pl.videos.findIndex(
+          (v) => v.id === state.activeVideoId,
+        );
+        // Look forward first
+        let nextVid = pl.videos.slice(currentIdx + 1).find((v) => !v.completed);
+        // If none after, wrap around from start
+        if (!nextVid) {
+          nextVid = pl.videos.find(
+            (v) => !v.completed && v.id !== state.activeVideoId,
+          );
+        }
+
+        if (nextVid) {
+          showToast(`Chuyển sang bài: ${nextVid.title}`, "info");
+          playVideoById(nextVid.id);
+        } else if (fromEnd) {
+          showToast(
+            "Chúc mừng! Bạn đã hoàn thành toàn bộ Playlist 🎉",
+            "success",
+          );
+        }
+      }
+
+      // =========================================================================
+      // 5. RENDER FUNCTIONS
+      // =========================================================================
+      function renderAll() {
+        renderPlaylistSelectors();
+        renderSpeedButtons();
+        renderFilterTabs();
+        renderDashboard();
+        renderVideoList();
+        updateCurrentVideoUI();
+      }
+
+      function renderPlaylistSelectors() {
+        const html = state.playlists
+          .map((pl) => {
+            const done = pl.videos.filter((v) => v.completed).length;
+            const selected = pl.id === state.activePlaylistId ? "selected" : "";
+            return `<option value="${pl.id}" ${selected}>${escapeHtml(pl.name)} (${done}/${pl.videos.length})</option>`;
+          })
+          .join("");
+        document.getElementById("playlistSelectDesktop").innerHTML = html;
+        document.getElementById("playlistSelectMobile").innerHTML = html;
+      }
+
+      function renderSpeedButtons() {
+        document.getElementById("speedButtons").innerHTML = SPEEDS.map((sp) => {
+          const active = state.playbackSpeed === sp;
+          return `
+          <button onclick="setPlaybackSpeed(${sp})" class="py-1 rounded-md text-[11px] font-semibold transition border ${
+            active
+              ? "bg-ytred border-ytred text-white"
+              : "bg-[#18181b] border-ytborder text-zinc-400 hover:text-white"
+          }">${sp}x</button>
+        `;
+        }).join("");
+      }
+
+      function renderFilterTabs() {
+        const pl = getActivePlaylist();
+        const videos = pl ? pl.videos : [];
+        const counts = {
+          all: videos.length,
+          unwatched: videos.filter(
+            (v) => !v.completed && v.progressPercent === 0,
+          ).length,
+          watching: videos.filter((v) => !v.completed && v.progressPercent > 0)
+            .length,
+          completed: videos.filter((v) => v.completed).length,
+        };
+        const tabs = [
+          { key: "all", label: "Tất cả" },
+          { key: "unwatched", label: "Chưa" },
+          { key: "watching", label: "Đang" },
+          { key: "completed", label: "Xong" },
+        ];
+        document.getElementById("filterTabs").innerHTML = tabs
+          .map((t) => {
+            const active = state.filterStatus === t.key;
+            return `
+          <button onclick="setFilterStatus('${t.key}')" class="py-1.5 px-1 rounded-lg transition flex items-center justify-center gap-1 ${
+            active
+              ? "bg-zinc-800 text-white"
+              : "text-zinc-400 hover:text-zinc-200"
+          }">
+            <span>${t.label}</span>
+            <span class="text-[10px] opacity-70">(${counts[t.key]})</span>
+          </button>
+        `;
+          })
+          .join("");
+      }
+
+      function updateCurrentVideoUI() {
+        const video = getActiveVideo();
+        const titleEl = document.getElementById("currentVideoTitle");
+        const timeEl = document.getElementById("currentTimeInfo");
+        const btnDone = document.getElementById("btnMarkCurrentDone");
+
+        if (!video) {
+          titleEl.textContent = "Chưa có video nào được chọn";
+          timeEl.textContent = "0:00 / 0:00 (0%)";
+          return;
+        }
+
+        titleEl.textContent = video.title;
+        timeEl.textContent = `${formatClock(video.watchedSeconds)} / ${formatClock(video.durationSec)} (${video.progressPercent}%)`;
+
+        if (video.completed) {
+          btnDone.className =
+            "px-3.5 py-2 rounded-xl bg-ytgreen/20 border border-ytgreen/60 text-ytgreen text-xs font-semibold transition flex items-center gap-1.5";
+          btnDone.innerHTML =
+            '<i class="fa-solid fa-circle-check"></i><span>Đã hoàn thành</span>';
+        } else {
+          btnDone.className =
+            "px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-emerald-950 border border-ytborder hover:border-ytgreen/50 text-zinc-200 hover:text-ytgreen text-xs font-semibold transition flex items-center gap-1.5";
+          btnDone.innerHTML =
+            '<i class="fa-regular fa-circle-check"></i><span>Đánh dấu xong</span>';
+        }
+      }
+
+      function renderDashboard() {
+        const pl = getActivePlaylist();
+        if (!pl) return;
+
+        document.getElementById("activePlaylistTitle").textContent = pl.name;
+
+        const totalVideos = pl.videos.length;
+        const doneVideos = pl.videos.filter((v) => v.completed).length;
+
+        let totalSec = 0;
+        let watchedSecTotal = 0;
+        pl.videos.forEach((v) => {
+          const dur = v.durationSec || 0;
+          totalSec += dur;
+          watchedSecTotal += v.completed
+            ? dur
+            : Math.min(dur, v.watchedSeconds || 0);
+        });
+
+        const pctVideo =
+          totalVideos > 0 ? Math.round((doneVideos / totalVideos) * 100) : 0;
+        const pctTime =
+          totalSec > 0
+            ? Math.round((watchedSecTotal / totalSec) * 100)
+            : pctVideo;
+
+        const remainingSecRaw = Math.max(0, totalSec - watchedSecTotal);
+        const remainingSecAdj = remainingSecRaw / state.playbackSpeed;
+
+        document.getElementById("percentByTime").textContent = `${pctTime}%`;
+        document.getElementById("percentByVideo").textContent = `${pctVideo}%`;
+        document.getElementById("timeProgressBar").style.width = `${pctTime}%`;
+        document.getElementById("videoProgressBar").style.width =
+          `${pctVideo}%`;
+        document.getElementById("barTimeLabel").textContent =
+          `${formatHumanDuration(watchedSecTotal)} / ${formatHumanDuration(totalSec)}`;
+        document.getElementById("barVideoLabel").textContent =
+          `${doneVideos} / ${totalVideos} video`;
+        document.getElementById("statVideosDone").textContent =
+          `${doneVideos} / ${totalVideos}`;
+        document.getElementById("speedLabel").textContent =
+          `${state.playbackSpeed}x`;
+        document.getElementById("statRemaining").textContent =
+          remainingSecAdj <= 0
+            ? "Đã xong!"
+            : formatHumanDuration(remainingSecAdj);
+        document.getElementById("queueSummary").textContent =
+          `${doneVideos} / ${totalVideos}`;
+      }
+
+      function updateVideoItemProgressDOM(video) {
+        const bar = document.getElementById(`vid-bar-${video.id}`);
+        const pct = document.getElementById(`vid-pct-${video.id}`);
+        if (bar) {
+          bar.style.width = `${video.completed ? 100 : video.progressPercent}%`;
+          bar.className = `h-full transition-all duration-300 ${video.completed ? "bg-ytgreen" : "bg-ytred"}`;
+        }
+        if (pct) {
+          pct.textContent = video.completed
+            ? "100%"
+            : `${video.progressPercent}%`;
+        }
+      }
+
+      function renderVideoList() {
+        const pl = getActivePlaylist();
+        const container = document.getElementById("videoListContainer");
+        if (!pl || pl.videos.length === 0) {
+          container.innerHTML = `<div class="text-center py-10 text-zinc-500 text-xs">Playlist chưa có video nào.</div>`;
+          return;
+        }
+
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = pl.videos
+          .map((v, idx) => ({ ...v, index: idx + 1 }))
+          .filter((v) => {
+            if (q && !v.title.toLowerCase().includes(q)) return false;
+            if (state.filterStatus === "unwatched")
+              return !v.completed && v.progressPercent === 0;
+            if (state.filterStatus === "watching")
+              return !v.completed && v.progressPercent > 0;
+            if (state.filterStatus === "completed") return v.completed;
+            return true;
+          });
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="text-center py-10 text-zinc-500 text-xs">Không tìm thấy video phù hợp.</div>`;
+          return;
+        }
+
+        container.innerHTML = filtered
+          .map((v) => {
+            const isActive = v.id === state.activeVideoId;
+            const thumbUrl = v.ytId
+              ? `https://i.ytimg.com/vi/${encodeURIComponent(v.ytId)}/mqdefault.jpg`
+              : `https://placehold.co/160x90/18181b/71717a?text=Video`;
+
+            return `
+          <div class="group flex items-start gap-2.5 p-2 rounded-xl border transition cursor-pointer ${
+            isActive
+              ? "bg-zinc-800/90 border-ytred/70 shadow-md"
+              : v.completed
+                ? "bg-[#121614] border-ytgreen/20 hover:border-ytgreen/40"
+                : "bg-[#0f0f0f] border-transparent hover:bg-zinc-900 hover:border-ytborder"
+          }" onclick="playVideoById('${v.id}')">
+
+            <!-- Checkbox toggle -->
+            <button onclick="event.stopPropagation(); toggleVideoDone('${v.id}')" title="${v.completed ? "Bỏ đánh dấu xong" : "Đánh dấu đã xem xong"}" class="mt-4 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+              v.completed
+                ? "bg-ytgreen border-ytgreen text-zinc-950"
+                : "bg-zinc-900 border-zinc-600 hover:border-ytgreen text-transparent"
+            }">
+              <i class="fa-solid fa-check text-[10px]"></i>
+            </button>
+
+            <!-- Thumbnail with YouTube red progress bar -->
+            <div class="relative w-28 aspect-video rounded-lg overflow-hidden bg-zinc-900 shrink-0 border border-ytborder/60">
+              <img src="${thumbUrl}" alt="${escapeHtml(v.title)}" onerror="this.onerror=null;this.src='https://placehold.co/160x90/18181b/71717a?text=Video';" class="w-full h-full object-cover" />
+              <span class="absolute bottom-1.5 right-1 bg-black/85 text-white text-[10px] font-mono px-1 rounded">
+                ${formatClock(v.durationSec)}
+              </span>
+              <!-- YouTube-style Progress Bar -->
+              <div class="absolute bottom-0 left-0 right-0 h-1 bg-zinc-800/90">
+                <div id="vid-bar-${v.id}" class="h-full ${v.completed ? "bg-ytgreen" : "bg-ytred"}" style="width: ${v.completed ? 100 : v.progressPercent}%"></div>
+              </div>
+            </div>
+
+            <!-- Info -->
+            <div class="flex-1 min-w-0 py-0.5">
+              <div class="flex items-start justify-between gap-1">
+                <h4 class="text-xs font-semibold leading-snug line-clamp-2 ${isActive ? "text-white" : v.completed ? "text-zinc-300" : "text-zinc-200"}">
+                  <span class="text-zinc-500 font-mono mr-1">${v.index}.</span>${escapeHtml(v.title)}
+                </h4>
+              </div>
+              <div class="flex items-center gap-2 mt-1.5 text-[10px] font-mono">
+                <span id="vid-pct-${v.id}" class="${v.completed ? "text-ytgreen font-semibold" : v.progressPercent > 0 ? "text-amber-400" : "text-zinc-500"}">
+                  ${v.completed ? "100%" : `${v.progressPercent}%`}
+                </span>
+                ${isActive ? '<span class="px-1.5 py-0.5 rounded bg-ytred/20 text-ytred font-sans font-semibold">Đang phát</span>' : ""}
+              </div>
+            </div>
+          </div>
+        `;
+          })
+          .join("");
+      }
+
+      // =========================================================================
+      // 6. USER INTERACTIONS
+      // =========================================================================
+      function switchPlaylist(id) {
+        stopProgressPolling();
+        state.activePlaylistId = id;
+        const pl = getActivePlaylist();
+        const firstUnwatched =
+          pl?.videos.find((v) => !v.completed) || pl?.videos[0];
+        state.activeVideoId = firstUnwatched ? firstUnwatched.id : null;
+        saveState();
+        renderAll();
+        initOrLoadPlayer(false);
+      }
+
+      function setPlaybackSpeed(sp) {
+        state.playbackSpeed = sp;
+        saveState();
+        renderSpeedButtons();
+        renderDashboard();
+      }
+
+      function toggleAutoNext(checked) {
+        state.autoNext = checked;
+        saveState();
+      }
+
+      function updateThreshold(val) {
+        state.completionThreshold = Number(val) || 85;
+        saveState();
+        showToast(
+          `Sẽ tự động đánh dấu hoàn thành khi xem đạt ${state.completionThreshold}%`,
+          "info",
+        );
+      }
+
+      function handleSearch(val) {
+        state.searchQuery = val;
+        renderVideoList();
+      }
+
+      function setFilterStatus(status) {
+        state.filterStatus = status;
+        renderFilterTabs();
+        renderVideoList();
+      }
+
+      function toggleVideoDone(videoId) {
+        const pl = getActivePlaylist();
+        const video = pl?.videos.find((v) => v.id === videoId);
+        if (!video) return;
+        video.completed = !video.completed;
+        if (video.completed) {
+          video.watchedSeconds = video.durationSec || video.watchedSeconds;
+          video.progressPercent = 100;
+        } else {
+          video.watchedSeconds = 0;
+          video.progressPercent = 0;
+        }
+        saveState();
+        renderAll();
+      }
+
+      function toggleCurrentVideoDone() {
+        if (state.activeVideoId) toggleVideoDone(state.activeVideoId);
+      }
+
+      function markAllVideos(done) {
+        const pl = getActivePlaylist();
+        if (!pl) return;
+        pl.videos.forEach((v) => {
+          v.completed = done;
+          v.progressPercent = done ? 100 : 0;
+          v.watchedSeconds = done ? v.durationSec || 0 : 0;
+        });
+        saveState();
+        renderAll();
+        showToast(
+          done ? "Đã đánh dấu hoàn thành tất cả!" : "Đã đặt lại tiến độ về 0%",
+          "success",
+        );
+      }
+
+      function confirmResetProgress() {
+        showConfirm(
+          "Đặt lại tiến độ?",
+          "Toàn bộ mốc thời gian đã xem trong playlist này sẽ được đưa về 0%.",
+          () => markAllVideos(false),
+        );
+      }
+
+      function confirmDeletePlaylist() {
+        const pl = getActivePlaylist();
+        if (!pl) return;
+        showConfirm(
+          "Xóa Playlist?",
+          `Bạn có chắc muốn xóa "${pl.name}" cùng toàn bộ dữ liệu tiến độ không?`,
+          () => {
+            stopProgressPolling();
+            state.playlists = state.playlists.filter((p) => p.id !== pl.id);
+            if (state.playlists.length === 0) {
+              initDefaultState();
+            } else {
+              state.activePlaylistId = state.playlists[0].id;
+              state.activeVideoId = state.playlists[0].videos[0]?.id || null;
+              saveState();
+            }
+            renderAll();
+            initOrLoadPlayer(false);
+            showToast("Đã xóa playlist.", "info");
+          },
+        );
+      }
+
+      // =========================================================================
+      // 7. IMPORT MODAL (YOUTUBE DATA API V3 + CONSOLE SCRIPT)
+      // =========================================================================
+      function openModal(id) {
+        const el = document.getElementById(id);
+        el.classList.remove("hidden");
+        el.classList.add("flex");
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        el.classList.add("hidden");
+        el.classList.remove("flex");
+      }
+
+      function openImportModal() {
+        document.getElementById("apiErrorBox").classList.add("hidden");
+        switchImportTab("api");
+        openModal("importModal");
+      }
+
+      function switchImportTab(tab) {
+        ["api", "script"].forEach((t) => {
+          const btn = document.getElementById(`tabBtn-${t}`);
+          const content = document.getElementById(`tabContent-${t}`);
+          if (t === tab) {
+            btn.classList.add("border-ytred", "text-white");
+            btn.classList.remove("border-transparent", "text-zinc-400");
+            content.classList.remove("hidden");
+          } else {
+            btn.classList.remove("border-ytred", "text-white");
+            btn.classList.add("border-transparent", "text-zinc-400");
+            content.classList.add("hidden");
+          }
+        });
+      }
+
+      async function importFromYouTubeApi() {
+        const apiKey = document.getElementById("apiKeyInput").value.trim();
+        const urlRaw = document.getElementById("apiPlaylistUrl").value.trim();
+        const errorBox = document.getElementById("apiErrorBox");
+        const btn = document.getElementById("apiFetchBtn");
+
+        errorBox.classList.add("hidden");
+
+        if (!apiKey) {
+          errorBox.textContent = "Vui lòng nhập YouTube Data API v3 Key.";
+          errorBox.classList.remove("hidden");
+          return;
+        }
+
+        const playlistId = extractPlaylistId(urlRaw);
+        if (!playlistId) {
+          errorBox.textContent =
+            "Link Playlist không hợp lệ (cần có dạng list=PL...).";
+          errorBox.classList.remove("hidden");
+          return;
+        }
+
+        localStorage.setItem(API_KEY_STORAGE, apiKey);
+        btn.disabled = true;
+        btn.innerHTML =
+          '<i class="fa-solid fa-spinner fa-spin"></i> Đang tải danh sách video...';
+
+        try {
+          // 1. Metadata
+          const plRes = await fetch(
+            `https://www.googleapis.com/youtube/v3/playlists?part=snippet&id=${encodeURIComponent(playlistId)}&key=${encodeURIComponent(apiKey)}`,
+          );
+          const plData = await plRes.json();
+          if (!plRes.ok)
+            throw new Error(plData.error?.message || "Lỗi xác thực API Key.");
+          const playlistTitle =
+            plData.items?.[0]?.snippet?.title || `Playlist ${playlistId}`;
+
+          // 2. Paginated items (up to 500+ videos -> max 15 pages = 750 videos)
+          let items = [];
+          let pageToken = "";
+          let pageCount = 0;
+          do {
+            const url = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&maxResults=50&playlistId=${encodeURIComponent(playlistId)}&key=${encodeURIComponent(apiKey)}${pageToken ? `&pageToken=${pageToken}` : ""}`;
+            const res = await fetch(url);
+            const data = await res.json();
+            if (!res.ok)
+              throw new Error(
+                data.error?.message || "Không thể tải danh sách video.",
+              );
+            if (data.items) items.push(...data.items);
+            pageToken = data.nextPageToken || "";
+            pageCount++;
+          } while (pageToken && pageCount < 15);
+
+          if (items.length === 0)
+            throw new Error("Playlist trống hoặc đang ở chế độ Riêng tư.");
+
+          // 3. Exact durations
+          const videoIds = items
+            .map(
+              (it) =>
+                it.contentDetails?.videoId || it.snippet?.resourceId?.videoId,
+            )
+            .filter(Boolean);
+          const durationMap = {};
+          for (let i = 0; i < videoIds.length; i += 50) {
+            const chunk = videoIds.slice(i, i + 50).join(",");
+            const vRes = await fetch(
+              `https://www.googleapis.com/youtube/v3/videos?part=contentDetails,snippet&id=${chunk}&key=${encodeURIComponent(apiKey)}`,
+            );
+            const vData = await vRes.json();
+            if (vRes.ok && vData.items) {
+              vData.items.forEach((v) => {
+                durationMap[v.id] = parseISO8601Duration(
+                  v.contentDetails?.duration,
+                );
+              });
+            }
+          }
+
+          const newPl = {
+            id: generateId("pl"),
+            name: playlistTitle,
+            createdAt: Date.now(),
+            videos: items
+              .map((it) => {
+                const ytId =
+                  it.contentDetails?.videoId ||
+                  it.snippet?.resourceId?.videoId ||
+                  "";
+                return {
+                  id: generateId("v"),
+                  ytId,
+                  title: it.snippet?.title || "Untitled",
+                  durationSec: durationMap[ytId] || 0,
+                  watchedSeconds: 0,
+                  progressPercent: 0,
+                  completed: false,
+                };
+              })
+              .filter(
+                (v) =>
+                  v.title !== "Deleted video" && v.title !== "Private video",
+              ),
+          };
+
+          state.playlists.unshift(newPl);
+          state.activePlaylistId = newPl.id;
+          state.activeVideoId = newPl.videos[0]?.id || null;
+          saveState();
+          closeModal("importModal");
+          renderAll();
+          initOrLoadPlayer(false);
+          showToast(
+            `Đã tải "${newPl.name}" (${newPl.videos.length} video)!`,
+            "success",
+          );
+        } catch (err) {
+          errorBox.textContent = `Lỗi: ${err.message}`;
+          errorBox.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML =
+            '<i class="fa-solid fa-cloud-arrow-down"></i> Tải Playlist ngay';
+        }
+      }
+
+      function copyConsoleScript() {
+        const ok = copyToClipboard(CONSOLE_SCRIPT);
+        showToast(
+          ok
+            ? "Đã copy Script! Hãy dán vào F12 Console trên YouTube."
+            : "Không thể copy tự động.",
+          ok ? "success" : "error",
+        );
+      }
+
+      function importFromConsoleJson() {
+        const raw = document.getElementById("scriptJsonInput").value.trim();
+        if (!raw)
+          return showToast("Vui lòng dán chuỗi JSON vào ô trước.", "error");
+        try {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.videos) || parsed.videos.length === 0)
+            throw new Error("JSON không hợp lệ.");
+
+          const newPl = {
+            id: generateId("pl"),
+            name: parsed.name || "Playlist YouTube",
+            createdAt: Date.now(),
+            videos: parsed.videos.map((v) => {
+              const dur = parseDurationToSeconds(v.duration);
+              const pct = Math.max(0, Math.min(100, Number(v.progress) || 0));
+              const completed = pct >= state.completionThreshold;
+              return {
+                id: generateId("v"),
+                ytId: v.id || "",
+                title: v.title || "Untitled",
+                durationSec: dur,
+                watchedSeconds: Math.round(dur * (pct / 100)),
+                progressPercent: pct,
+                completed,
+              };
+            }),
+          };
+
+          state.playlists.unshift(newPl);
+          state.activePlaylistId = newPl.id;
+          state.activeVideoId =
+            (newPl.videos.find((v) => !v.completed) || newPl.videos[0])?.id ||
+            null;
+          saveState();
+          closeModal("importModal");
+          renderAll();
+          initOrLoadPlayer(false);
+          showToast(
+            `Đã nhập "${newPl.name}" (${newPl.videos.length} video)!`,
+            "success",
+          );
+        } catch (e) {
+          showToast("Chuỗi JSON không hợp lệ!", "error");
+        }
+      }
+
+      // =========================================================================
+      // 8. EXPORT / IMPORT BACKUP & HELPERS
+      // =========================================================================
+      function exportData() {
+        const blob = new Blob(
+          [
+            JSON.stringify(
+              {
+                version: 2,
+                exportedAt: new Date().toISOString(),
+                playlists: state.playlists,
+                playbackSpeed: state.playbackSpeed,
+                autoNext: state.autoNext,
+                completionThreshold: state.completionThreshold,
+              },
+              null,
+              2,
+            ),
+          ],
+          { type: "application/json" },
+        );
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `yt-auto-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Đã xuất file sao lưu JSON!", "success");
+      }
+
+      function importData(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (
+              !Array.isArray(parsed.playlists) ||
+              parsed.playlists.length === 0
+            )
+              throw new Error("Invalid");
+            state.playlists = parsed.playlists;
+            state.activePlaylistId = parsed.playlists[0].id;
+            state.activeVideoId = parsed.playlists[0].videos[0]?.id || null;
+            if (parsed.playbackSpeed)
+              state.playbackSpeed = parsed.playbackSpeed;
+            if (parsed.autoNext !== undefined) state.autoNext = parsed.autoNext;
+            if (parsed.completionThreshold)
+              state.completionThreshold = parsed.completionThreshold;
+            saveState();
+            renderAll();
+            initOrLoadPlayer(false);
+            showToast("Đã khôi phục dữ liệu sao lưu!", "success");
+          } catch (err) {
+            showToast("File sao lưu không hợp lệ!", "error");
+          } finally {
+            event.target.value = "";
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function showConfirm(title, message, onConfirm) {
+        document.getElementById("confirmTitle").textContent = title;
+        document.getElementById("confirmMessage").textContent = message;
+        document.getElementById("confirmActionBtn").onclick = () => {
+          closeModal("confirmModal");
+          onConfirm();
+        };
+        openModal("confirmModal");
+      }
+
+      function generateId(prefix) {
+        return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function extractPlaylistId(input) {
+        if (!input) return "";
+        const trimmed = input.trim();
+        const match = trimmed.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+        return match ? match[1] : trimmed;
+      }
+
+      function parseISO8601Duration(iso) {
+        if (!iso) return 0;
+        const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+        if (!m) return 0;
+        return (
+          parseInt(m[1] || 0, 10) * 3600 +
+          parseInt(m[2] || 0, 10) * 60 +
+          parseInt(m[3] || 0, 10)
+        );
+      }
+
+      function parseDurationToSeconds(str) {
+        if (!str) return 0;
+        const parts = String(str)
+          .trim()
+          .replace(/[^\d:]/g, "")
+          .split(":")
+          .map(Number);
+        if (parts.some(isNaN)) return 0;
+        if (parts.length === 3)
+          return parts[0] * 3600 + parts[1] * 60 + parts[2];
+        if (parts.length === 2) return parts[0] * 60 + parts[1];
+        return parts[0] || 0;
+      }
+
+      function formatClock(sec) {
+        sec = Math.max(0, Math.floor(sec || 0));
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = sec % 60;
+        const pad = (n) => String(n).padStart(2, "0");
+        return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+      }
+
+      function formatHumanDuration(sec) {
+        sec = Math.max(0, Math.floor(sec || 0));
+        if (sec === 0) return "0 phút";
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        if (h > 0 && m > 0) return `${h}g ${m}p`;
+        if (h > 0) return `${h} giờ`;
+        if (m > 0) return `${m} phút`;
+        return `${sec} giây`;
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function copyToClipboard(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          return document.execCommand("copy");
+        } catch {
+          return false;
+        } finally {
+          document.body.removeChild(ta);
+        }
+      }
+
+      function showToast(message, type = "success") {
+        const container = document.getElementById("toastContainer");
+        const toast = document.createElement("div");
+        const styles = {
+          success: "bg-zinc-900 border-ytgreen/60 text-white",
+          error: "bg-red-950 border-ytred text-red-100",
+          info: "bg-zinc-900 border-sky-500/60 text-white",
+        };
+        const icons = {
+          success: '<i class="fa-solid fa-circle-check text-ytgreen"></i>',
+          error: '<i class="fa-solid fa-circle-exclamation text-ytred"></i>',
+          info: '<i class="fa-solid fa-circle-info text-sky-400"></i>',
+        };
+        toast.className = `toast-enter pointer-events-auto border rounded-xl px-4 py-3 shadow-xl flex items-center gap-3 text-xs font-medium ${styles[type] || styles.info}`;
+        toast.innerHTML = `${icons[type] || icons.info}<span class="flex-1">${escapeHtml(message)}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transform = "translateX(20px)";
+          toast.style.transition = "all 0.25s ease";
+          setTimeout(() => toast.remove(), 250);
+        }, 3000);
+      }
+
+      // =========================================================================
+      // 9. BOOTSTRAP
+      // =========================================================================
+      window.addEventListener("DOMContentLoaded", () => {
+        loadState();
+        renderAll();
+        if (window.YT && window.YT.Player) {
+          isYtApiReady = true;
+          initOrLoadPlayer(false);
+        }
+      });
+    </script>
+  </body>
+</html>
